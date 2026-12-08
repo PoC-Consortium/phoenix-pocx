@@ -164,4 +164,11 @@ jobs:
         # bundled) via electrum-client 0.21 <- electrum-btcx (pinned btcx rev).
         # The 1.x copy reqwest uses is already >= 1.0.10. Drop the ignore once
         # the btcx pin moves to an electrum-client on webpki-roots 1.x.
-        run: cargo audit --ignore RUSTSEC-2023-0071 --ignore RUSTSEC-2026-0194 --ignore RUSTSEC-2026-0195 --ignore RUSTSEC-2026-0381
+        # RUSTSEC-2026-0459: bundled SQLite < 3.54.0 can leak uninitialized
+        # memory when opening a crafted db + -wal pair (local vector). We only
+        # open databases the app itself creates in its own data dir. The fix
+        # (libsqlite3-sys >= 0.39) is blocked: sqlx 0.8 (tauri-plugin-sql),
+        # diesel (pocx_aggregator) and rusqlite 0.32 (vendored bdk_chain) all
+        # pin 0.30.x and only one `links = "sqlite3"` version can exist. Drop
+        # the ignore once those three move to libsqlite3-sys >= 0.39.
+        run: cargo audit --ignore RUSTSEC-2023-0071 --ignore RUSTSEC-2026-0194 --ignore RUSTSEC-2026-0195 --ignore RUSTSEC-2026-0381 --ignore RUSTSEC-2026-0459
