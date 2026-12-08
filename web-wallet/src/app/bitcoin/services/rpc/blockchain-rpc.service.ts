@@ -169,7 +169,8 @@ export interface PeerInfo {
   inbound: boolean;
   bip152_hb_to: boolean;
   bip152_hb_from: boolean;
-  startingheight: number;
+  /** Deprecated in Core v31: only present with -deprecatedrpc=startingheight. */
+  startingheight?: number;
   presynced_headers: number;
   synced_headers: number;
   synced_blocks: number;

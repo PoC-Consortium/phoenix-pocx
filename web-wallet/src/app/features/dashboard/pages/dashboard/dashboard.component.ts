@@ -1699,7 +1699,7 @@ export class DashboardComponent implements AfterViewInit {
         return this.i18n.get('sync_headers_progress', {
           percent: state.percent.toFixed(1),
           headers: state.headers.toLocaleString(),
-          target: state.targetHeight.toLocaleString(),
+          target: (state.targetIsEstimate ? '~' : '') + state.targetHeight.toLocaleString(),
         });
 
       case 'block_sync':

@@ -4,6 +4,7 @@ import {
   BlockchainRpcService,
   BlockchainInfo,
   Block,
+  BlockHeader,
   PeerInfo,
 } from './rpc/blockchain-rpc.service';
 import { CookieAuthService } from '../../core/auth/cookie-auth.service';
@@ -37,6 +38,8 @@ export interface SyncState {
   blocks: number;
   headers: number;
   targetHeight: number;
+  /** True when targetHeight is a time-based estimate, not a peer-reported height. */
+  targetIsEstimate?: boolean;
 }
 
 // PoCX constant for network capacity calculation
@@ -114,6 +117,11 @@ export class BlockchainStateService implements OnDestroy {
   readonly peerTargetHeight = signal(0);
   readonly peerCount = signal(0);
 
+  // Estimated network tip height during initial sync, extrapolated from the
+  // best header's timestamp (0 = no estimate). Core v31 no longer reports
+  // peers' starting heights, so this is what gives header sync a target.
+  readonly estimatedTipHeight = signal(0);
+
   // Best block signals (from getBlock)
   readonly lastBlockTime = signal(0);
   readonly baseTarget = signal<number | null>(null);
@@ -182,6 +190,7 @@ export class BlockchainStateService implements OnDestroy {
     this.difficulty.set(0);
     this.peerTargetHeight.set(0);
     this.peerCount.set(0);
+    this.estimatedTipHeight.set(0);
     this.lastBlockTime.set(0);
     this.baseTarget.set(null);
     this.lastUpdated.set(null);
@@ -230,6 +239,7 @@ export class BlockchainStateService implements OnDestroy {
         this.initialBlockDownload.set(false);
         this.peerTargetHeight.set(info.height);
         this.peerCount.set(0);
+        this.estimatedTipHeight.set(0);
       } else {
         // Get blockchain info and peer info in parallel
         const [info, peers] = await Promise.all([
@@ -239,6 +249,7 @@ export class BlockchainStateService implements OnDestroy {
 
         this.updateFromBlockchainInfo(info);
         this.updateFromPeerInfo(peers);
+        await this.updateEstimatedTipHeight(info);
 
         // Get best block for additional info (time, base_target)
         if (info.bestblockhash) {
@@ -304,10 +315,45 @@ export class BlockchainStateService implements OnDestroy {
   private updateFromPeerInfo(peers: PeerInfo[]): void {
     this.peerCount.set(peers.length);
 
-    // Get target height from the highest peer starting height
+    // Get target height from the highest height any peer is known to have.
+    // `startingheight` is deprecated since Bitcoin Core v31 (only returned
+    // with -deprecatedrpc=startingheight), so fall back to the best
+    // header/block we have in common with each peer (-1 when unknown).
     if (peers.length > 0) {
-      const maxHeight = Math.max(...peers.map(p => p.startingheight || 0));
+      const maxHeight = Math.max(
+        ...peers.map(p =>
+          Math.max(p.startingheight ?? 0, p.synced_headers ?? 0, p.synced_blocks ?? 0)
+        )
+      );
       this.peerTargetHeight.set(maxHeight);
+    }
+  }
+
+  /**
+   * Estimate the network tip height while in initial block download:
+   * best header height + (now - best header time) / block spacing.
+   * Before any header arrives the best header is genesis, so the estimate
+   * degrades gracefully to "chain age / block spacing".
+   */
+  private async updateEstimatedTipHeight(info: BlockchainInfo): Promise<void> {
+    // Regtest chains have arbitrary timestamps; once out of IBD no target is needed.
+    if (!info.initialblockdownload || info.chain === 'regtest') {
+      this.estimatedTipHeight.set(0);
+      return;
+    }
+    try {
+      const tips = await this.blockchainRpc.getChainTips();
+      if (tips.length === 0) return;
+      const best =
+        tips.find(t => t.height === info.headers) ??
+        tips.reduce((a, b) => (b.height > a.height ? b : a));
+      const header = (await this.blockchainRpc.getBlockHeader(best.hash)) as BlockHeader;
+      const behindSeconds = Math.max(0, Date.now() / 1000 - header.time);
+      this.estimatedTipHeight.set(
+        best.height + Math.floor(behindSeconds / BTCX_BLOCK_TIME_SECONDS)
+      );
+    } catch {
+      // Keep the previous estimate; the next poll retries.
     }
   }
 
@@ -318,7 +364,10 @@ export class BlockchainStateService implements OnDestroy {
     const blocks = this.blockHeight();
     const headers = this.headers();
     const ibd = this.initialBlockDownload();
-    const targetHeight = this.peerTargetHeight();
+    const peerTarget = this.peerTargetHeight();
+    const estimatedTarget = this.estimatedTipHeight();
+    const targetHeight = Math.max(peerTarget, estimatedTarget);
+    const targetIsEstimate = estimatedTarget > peerTarget;
     const verifyProgress = this.verificationProgress();
 
     // Fully synced
@@ -333,7 +382,7 @@ export class BlockchainStateService implements OnDestroy {
     }
 
     // No peers yet - connecting
-    if (targetHeight === 0) {
+    if (targetHeight === 0 && this.peerCount() === 0) {
       return {
         phase: 'connecting',
         percent: 0,
@@ -353,6 +402,7 @@ export class BlockchainStateService implements OnDestroy {
         blocks,
         headers,
         targetHeight,
+        targetIsEstimate,
       };
     }
 
