@@ -80,9 +80,7 @@ type InputReference =
     };
 
 type OutputReference =
-  | { kind: 'address'; address: string }
-  | { kind: 'op_return' }
-  | { kind: 'unknown' };
+  { kind: 'address'; address: string } | { kind: 'op_return' } | { kind: 'unknown' };
 
 @Component({
   selector: 'app-transaction-detail',
@@ -1430,8 +1428,7 @@ export class TransactionDetailComponent implements OnInit {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | FeeBumpDialogResult
-      | undefined;
+      FeeBumpDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeBumpFee(transaction.wallet.txid, result);
     }
@@ -1478,8 +1475,7 @@ export class TransactionDetailComponent implements OnInit {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | AbandonTxDialogResult
-      | undefined;
+      AbandonTxDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeAbandon(transaction.wallet.txid);
     }

@@ -1070,8 +1070,7 @@ interface ChainModalData {
             <!-- Solo Mode -->
             @if (chainModalData().mode === 'solo') {
               <div class="info-box solo">
-                <strong>{{ 'setup_solo_mining_info' | i18n }}</strong
-                ><br />
+                <strong>{{ 'setup_solo_mining_info' | i18n }}</strong><br />
                 {{ 'setup_solo_mining_desc' | i18n }}
               </div>
               <div class="form-group aggregator-toggle" style="margin-top: 16px;">
