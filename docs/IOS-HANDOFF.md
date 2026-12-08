@@ -52,7 +52,7 @@ xcrun devicectl device process launch --device <udid> org.pocx.phoenix
 ## Current state (what's done vs not)
 
 **Done and iOS-ready (no rewrite):**
-- Whole app = Angular 21 + Rust via **Tauri 2** (targets iOS natively).
+- Whole app = Angular 22 + Rust via **Tauri 2** (targets iOS natively).
 - **Wallet-only flavor** already exists: cargo feature `wallet-only` in
   `web-wallet/src-tauri/Cargo.toml`; on Android it makes `get_launch_mode()`
   return `"wallet-mobile"`. Desktop has a `--wallet-only` CLI flag too.

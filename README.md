@@ -1,6 +1,6 @@
 # Phoenix Wallet
 
-A modern Bitcoin-PoCX desktop wallet built with Angular 21 and Tauri.
+A modern Bitcoin-PoCX desktop wallet built with Angular 22 and Tauri.
 
 > 📖 **User Handbook** — A complete user guide is available as a PDF: [**handbook.pdf**](handbook.pdf).
 
@@ -23,7 +23,7 @@ A modern Bitcoin-PoCX desktop wallet built with Angular 21 and Tauri.
 
 ## Requirements
 
-- **Node.js** 20+ and npm
+- **Node.js** 24.15+ (or 22.22+) and npm
 - **Rust** (for desktop builds)
 - **Bitcoin-PoCX Core** - either:
   - **Managed mode** (recommended): Wallet downloads and manages the node automatically
@@ -63,7 +63,7 @@ The packaged app will be in `web-wallet/src-tauri/target/release/bundle/`.
 
 ```
 phoenix-pocx/
-├── web-wallet/              # Angular 21 web application
+├── web-wallet/              # Angular 22 web application
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/        # Core services (auth, platform, guards)
@@ -92,11 +92,11 @@ phoenix-pocx/
 
 ## Tech Stack
 
-- **Angular 21** - Frontend framework with signals and block control flow
-- **Angular Material 21** - Material Design components
-- **NgRx 21** - State management
+- **Angular 22** - Frontend framework with signals and block control flow
+- **Angular Material 22** - Material Design components
+- **NgRx 22** - State management
 - **Tauri 2** - Lightweight desktop wrapper (Rust)
-- **TypeScript 5.9** - Type safety
+- **TypeScript 6.0** - Type safety
 
 ## Node Configuration
 
