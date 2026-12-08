@@ -1857,8 +1857,7 @@ export class DashboardComponent implements AfterViewInit {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | FeeBumpDialogResult
-      | undefined;
+      FeeBumpDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeBumpFee(tx.txid, result);
     }
@@ -1895,8 +1894,7 @@ export class DashboardComponent implements AfterViewInit {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | AbandonTxDialogResult
-      | undefined;
+      AbandonTxDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeAbandon(tx.txid);
     }

@@ -64,13 +64,7 @@ import {
 } from '../../components/cpfp-dialog/cpfp-dialog.component';
 
 type TransactionFilter =
-  | 'all'
-  | 'send'
-  | 'receive'
-  | 'immature'
-  | 'generate'
-  | 'assignment'
-  | 'revocation';
+  'all' | 'send' | 'receive' | 'immature' | 'generate' | 'assignment' | 'revocation';
 
 /**
  * TransactionListComponent displays all wallet transactions with filtering.
@@ -1482,8 +1476,7 @@ export class TransactionListComponent implements OnInit, OnDestroy {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | FeeBumpDialogResult
-      | undefined;
+      FeeBumpDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeBumpFee(tx.txid, result);
     }
@@ -1572,8 +1565,7 @@ export class TransactionListComponent implements OnInit, OnDestroy {
     });
 
     const result = (await firstValueFrom(dialogRef.afterClosed())) as
-      | AbandonTxDialogResult
-      | undefined;
+      AbandonTxDialogResult | undefined;
     if (result?.confirmed) {
       await this.executeAbandon(tx.txid);
     }

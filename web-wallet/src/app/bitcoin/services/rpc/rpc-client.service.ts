@@ -265,9 +265,9 @@ export class RpcClientService implements OnDestroy {
 
         networkResponse = await firstValueFrom(
           this.http
-            .post<
-              RpcResponse<{ version: number; subversion: string }>
-            >(url, networkRequest, { headers })
+            .post<RpcResponse<{ version: number; subversion: string }>>(url, networkRequest, {
+              headers,
+            })
             .pipe(
               timeout(10000),
               catchError((error: HttpErrorResponse) => this.handleHttpError(error))

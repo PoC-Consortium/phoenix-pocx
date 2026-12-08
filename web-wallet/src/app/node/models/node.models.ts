@@ -68,13 +68,7 @@ export interface NodeStatus {
 
 // Note: Must match Rust #[serde(rename_all = "lowercase")]
 export type DownloadStage =
-  | 'idle'
-  | 'fetchingrelease'
-  | 'downloading'
-  | 'verifying'
-  | 'extracting'
-  | 'complete'
-  | 'failed';
+  'idle' | 'fetchingrelease' | 'downloading' | 'verifying' | 'extracting' | 'complete' | 'failed';
 
 export interface DownloadProgress {
   stage: DownloadStage;

@@ -63,9 +63,7 @@ export interface RestoreBranchReport {
  * a unix-seconds integer = from that date.
  */
 export type WatchOnlyRescan =
-  | { kind: 'now' }
-  | { kind: 'genesis' }
-  | { kind: 'date'; timestamp: number };
+  { kind: 'now' } | { kind: 'genesis' } | { kind: 'date'; timestamp: number };
 
 /**
  * Watch-only wallet creation options. `descriptors` are canonical
