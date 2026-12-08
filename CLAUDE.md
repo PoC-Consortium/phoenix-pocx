@@ -1,12 +1,12 @@
 # Phoenix Wallet (v2)
 
-Angular 21 + Tauri 2 implementation of the Phoenix Bitcoin-PoCX Wallet.
+Angular 22 + Tauri 2 implementation of the Phoenix Bitcoin-PoCX Wallet.
 
 ## Project Structure
 
 ```
 phoenix-pocx/
-├── web-wallet/              # Angular 21 web application
+├── web-wallet/              # Angular 22 web application
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── core/        # Core services
@@ -111,11 +111,11 @@ npm run tauri:build
 
 ## Tech Stack
 
-- **Angular 21** - Frontend with signals, block control flow
-- **Angular Material 21** - Material Design components
-- **NgRx 21** - State management
+- **Angular 22** - Frontend with signals, block control flow
+- **Angular Material 22** - Material Design components
+- **NgRx 22** - State management
 - **Tauri 2** - Lightweight desktop wrapper (Rust)
-- **TypeScript 5.9** - Type safety
+- **TypeScript 6.0** - Type safety
 
 ## Service Architecture
 

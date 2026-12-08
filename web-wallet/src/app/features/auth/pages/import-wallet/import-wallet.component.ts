@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { RestoreWalletFlowComponent } from '../../../wallet-setup/restore-wallet-flow.component';
 
@@ -24,6 +24,7 @@ import { RestoreWalletFlowComponent } from '../../../wallet-setup/restore-wallet
       />
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .import-wallet-container {

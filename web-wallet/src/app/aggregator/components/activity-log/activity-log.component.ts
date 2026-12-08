@@ -1,4 +1,4 @@
-import { Component, input, signal, computed } from '@angular/core';
+import { Component, input, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { ActivityLogEntry } from '../../models/aggregator.models';
 import { I18nPipe } from '../../../core/i18n';
 
@@ -64,6 +64,7 @@ type FilterType = 'all' | 'info' | 'warn' | 'error';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {

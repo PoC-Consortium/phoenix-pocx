@@ -1,4 +1,12 @@
-import { Component, ElementRef, effect, inject, input, viewChildren } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  viewChildren,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -57,6 +65,7 @@ import { DescriptorService } from '../../../bitcoin/services/wallet/descriptor.s
       </mat-form-field>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {

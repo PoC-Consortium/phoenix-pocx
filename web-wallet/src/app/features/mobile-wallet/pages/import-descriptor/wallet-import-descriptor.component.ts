@@ -1,4 +1,12 @@
-import { Component, inject, signal, computed, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -85,7 +93,10 @@ const ERROR_KEYS: Record<BtcxImportErrorCode, string> = {
           <mat-icon class="success-icon">check_circle</mat-icon>
           <h3>{{ 'mwallet_import_success' | i18n }}</h3>
           <p class="hint-text">
-            {{ 'mwallet_import_recognized' | i18n: { kind: kindLabel(result()?.policy?.kind) } }}
+            {{
+              'mwallet_import_recognized'
+                | i18n: { kind: kindLabel($safeNavigationMigration(result()?.policy?.kind)) }
+            }}
           </p>
           @if (result()?.policy?.kind === 'legacy') {
             <p class="hint-text small">{{ 'mwallet_kind_legacy_desc' | i18n }}</p>
@@ -151,7 +162,10 @@ const ERROR_KEYS: Record<BtcxImportErrorCode, string> = {
               <mat-icon class="verdict-icon">task_alt</mat-icon>
               <div>
                 <div>
-                  {{ 'mwallet_import_recognized' | i18n: { kind: kindLabel(validation()?.kind) } }}
+                  {{
+                    'mwallet_import_recognized'
+                      | i18n: { kind: kindLabel($safeNavigationMigration(validation()?.kind)) }
+                  }}
                 </div>
                 @if (validation()?.kind === 'legacy') {
                   <div class="verdict-detail">{{ 'mwallet_kind_legacy_desc' | i18n }}</div>
@@ -197,6 +211,7 @@ const ERROR_KEYS: Record<BtcxImportErrorCode, string> = {
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .page {

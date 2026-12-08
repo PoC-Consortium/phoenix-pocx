@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Location } from '@angular/common';
 import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
@@ -390,13 +390,13 @@ type OutputReference =
             <div class="details-card">
               <h3 class="section-title">{{ 'technical_details' | i18n }}</h3>
               <div class="detail-grid">
-                @if (tx()!.raw?.version !== undefined) {
+                @if ($safeNavigationMigration(tx()!.raw?.version) !== undefined) {
                   <div class="detail-item">
                     <span class="label">{{ 'version' | i18n }}</span>
                     <span class="value">{{ tx()!.raw!.version }}</span>
                   </div>
                 }
-                @if (tx()!.raw?.locktime !== undefined) {
+                @if ($safeNavigationMigration(tx()!.raw?.locktime) !== undefined) {
                   <div class="detail-item">
                     <span class="label">{{ 'locktime' | i18n }}</span>
                     <span class="value">{{ tx()!.raw!.locktime }}</span>
@@ -436,6 +436,7 @@ type OutputReference =
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

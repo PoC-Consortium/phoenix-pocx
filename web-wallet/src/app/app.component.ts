@@ -1,4 +1,13 @@
-import { Component, inject, OnInit, OnDestroy, signal, DOCUMENT, NgZone } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  DOCUMENT,
+  NgZone,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -43,6 +52,7 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confi
       <router-outlet></router-outlet>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       :host {
