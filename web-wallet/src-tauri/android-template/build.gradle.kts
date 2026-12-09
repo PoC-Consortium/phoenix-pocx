@@ -36,7 +36,7 @@ val phxVersionName: String = System.getenv("PHX_VERSION_NAME") ?: "1.0"
 val phxVersionCode: Int = (System.getenv("PHX_VERSION_CODE") ?: "1").toInt()
 
 android {
-    compileSdk = 35
+    compileSdk = 36
     // Fixed — matches the tauri.conf.json identifier where Tauri's generated
     // Kotlin + BuildConfig live. Per-flavor identity is applicationId only.
     namespace = "org.pocx.phoenix"
