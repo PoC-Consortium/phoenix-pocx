@@ -2213,9 +2213,7 @@ fn regtest_mirror_receive_and_refused_sends() {
     println!("more than the balance → {too_much:?}");
     assert!(too_much.is_err());
     // The whole balance with the fee on top cannot work either.
-    assert!(backend
-        .wallet_send(&miner, 50_000_000, fee)
-        .is_err());
+    assert!(backend.wallet_send(&miner, 50_000_000, fee).is_err());
     assert!(backend
         .wallet_send("rpocx1qnotanaddress", 1_000_000, fee)
         .is_err());
