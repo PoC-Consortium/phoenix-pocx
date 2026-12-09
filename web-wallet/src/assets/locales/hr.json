@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "sinkronizirano prije {seconds} s",
   "wallet_name_invalid_local": "Koristite 1–32 slova, znamenke, „-” ili „_”",
   "wallet_name_hint_local": "Samo slova, znamenke, „-” i „_”",
-  "psbt_join_unavailable_remote": "Spajanje nije dostupno u udaljenom načinu rada",
   "feature_unavailable_remote": "Ova značajka nije dostupna u udaljenom (Electrum) načinu rada",
   "setup_solo_not_available_remote": "Solo rudarenje treba lokalni čvor — nije dostupno u udaljenom (Electrum) načinu rada",
   "move_up": "Pomakni gore",

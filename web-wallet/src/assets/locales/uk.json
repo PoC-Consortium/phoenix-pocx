@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "синхронізовано {seconds} с тому",
   "wallet_name_invalid_local": "Використовуйте 1–32 літери, цифри, «-» або «_»",
   "wallet_name_hint_local": "Лише літери, цифри, «-» та «_»",
-  "psbt_join_unavailable_remote": "Об'єднання недоступне у віддаленому режимі",
   "feature_unavailable_remote": "Ця функція недоступна у віддаленому режимі (Electrum)",
   "setup_solo_not_available_remote": "Соло-майнінгу потрібен локальний вузол — недоступно у віддаленому режимі (Electrum)",
   "move_up": "Перемістити вгору",

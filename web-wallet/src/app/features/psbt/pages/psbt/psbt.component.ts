@@ -451,26 +451,24 @@ type PsbtView = 'start' | 'compose' | 'doc' | 'success';
                     <mat-icon>call_merge</mat-icon>
                     {{ 'psbt_combine' | i18n }}
                   </button>
-                  @if (!isRemote()) {
-                    <span
-                      class="tooltip-host"
-                      [matTooltip]="
-                        (document.status !== 'unsigned'
-                          ? 'psbt_join_needs_unsigned'
-                          : 'psbt_join_tooltip'
-                        ) | i18n
-                      "
+                  <span
+                    class="tooltip-host"
+                    [matTooltip]="
+                      (document.status !== 'unsigned'
+                        ? 'psbt_join_needs_unsigned'
+                        : 'psbt_join_tooltip'
+                      ) | i18n
+                    "
+                  >
+                    <button
+                      mat-stroked-button
+                      [disabled]="joining() || document.status !== 'unsigned'"
+                      (click)="join()"
                     >
-                      <button
-                        mat-stroked-button
-                        [disabled]="joining() || document.status !== 'unsigned'"
-                        (click)="join()"
-                      >
-                        <mat-icon>merge_type</mat-icon>
-                        {{ 'psbt_join' | i18n }}
-                      </button>
-                    </span>
-                  }
+                      <mat-icon>merge_type</mat-icon>
+                      {{ 'psbt_join' | i18n }}
+                    </button>
+                  </span>
                   <span class="tooltip-host" [matTooltip]="'psbt_coming_soon' | i18n">
                     <button mat-stroked-button disabled>
                       <mat-icon>usb</mat-icon>
@@ -2099,12 +2097,9 @@ export class PsbtComponent implements OnInit {
         this.docError.set(this.i18n.get('psbt_join_signed'));
         return;
       }
-      if (this.isRemote()) {
-        // joinpsbts has no client-side implementation (yet).
-        this.docError.set(this.i18n.get('psbt_join_unavailable_remote'));
-        return;
-      }
-      const joined = await this.walletRpc.joinPsbts([document.base64, other]);
+      const joined = this.isRemote()
+        ? await this.btcxWallet.psbtJoin([document.base64, other])
+        : await this.walletRpc.joinPsbts([document.base64, other]);
       this.doc.set(await this.psbtService.buildDocument(joined));
       this.syncDraft();
       this.notification.success(this.i18n.get('psbt_joined'));
@@ -2203,7 +2198,8 @@ export class PsbtComponent implements OnInit {
         if (extracted.hex) this.finalHex.set(extracted.hex);
       }
     } catch (error) {
-      console.warn('ensureFinalHex failed:', error);
+      // Without the hex there is nothing to broadcast — say why.
+      this.docError.set(error instanceof Error ? error.message : String(error));
     }
   }
 
@@ -2215,10 +2211,32 @@ export class PsbtComponent implements OnInit {
     this.docError.set(null);
     try {
       let txid: string;
-      if (this.broadcastTarget() === 'electrum' && this.electrumAvailable()) {
-        // Chain-only Electrum broadcast: no local node (and no node wallet)
-        // involved. Rejection reasons come back from the server's node.
-        txid = await this.btcxWallet.broadcastTx(hex, this.network());
+      const viaElectrum = this.isRemote() || this.broadcastTarget() === 'electrum';
+      if (viaElectrum && !this.electrumAvailable()) {
+        this.docError.set(this.i18n.get('mwallet_no_server_title'));
+        return;
+      }
+      if (viaElectrum) {
+        try {
+          // Remote mode with the wallet open: broadcast THROUGH the wallet,
+          // so balance and activity reflect the spend at once (the Send
+          // page's commit step). Otherwise a chain-only broadcast: no node
+          // wallet and no local wallet involved.
+          txid =
+            this.isRemote() && this.btcxWallet.walletActive()
+              ? await this.btcxWallet.commitTx(hex)
+              : await this.btcxWallet.broadcastTx(hex, this.network());
+        } catch (error) {
+          // The server relays its node's reject reason; name the common one
+          // the way the local preflight does.
+          const reason = error instanceof Error ? error.message : String(error);
+          if (/already|txn-known/i.test(reason)) {
+            this.docError.set(this.i18n.get('psbt_already_broadcast'));
+          } else {
+            this.docError.set(`${this.i18n.get('psbt_rejected')}: ${reason}`);
+          }
+          return;
+        }
       } else {
         // Preflight: catches already-broadcast and policy rejections without sending
         const [check] = await this.blockchainRpc.testMempoolAccept([hex]);

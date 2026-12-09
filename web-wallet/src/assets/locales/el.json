@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "συγχρονίστηκε πριν από {seconds} δ",
   "wallet_name_invalid_local": "Χρησιμοποιήστε 1–32 γράμματα, ψηφία, «-» ή «_»",
   "wallet_name_hint_local": "Μόνο γράμματα, ψηφία, «-» και «_»",
-  "psbt_join_unavailable_remote": "Η συνένωση δεν είναι διαθέσιμη σε απομακρυσμένη λειτουργία",
   "feature_unavailable_remote": "Αυτή η λειτουργία δεν είναι διαθέσιμη σε απομακρυσμένη (Electrum) λειτουργία",
   "setup_solo_not_available_remote": "Η μεμονωμένη εξόρυξη χρειάζεται τοπικό κόμβο — δεν είναι διαθέσιμη σε απομακρυσμένη (Electrum) λειτουργία",
   "move_up": "Μετακίνηση επάνω",

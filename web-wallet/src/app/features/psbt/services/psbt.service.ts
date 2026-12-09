@@ -4,7 +4,9 @@ import type { DecodedPsbt, PsbtAnalysis } from '../../../bitcoin/services/rpc/wa
 import { WalletManagerService } from '../../../bitcoin/services/wallet/wallet-manager.service';
 import { NodeService } from '../../../node/services/node.service';
 import { BtcxWalletService } from '../../../core/services/btcx-wallet.service';
+import type { BtcxPsbtAnalyze, BtcxPsbtDecode } from '../../../core/services/btcx-wallet.service';
 import { downloadTextFile, downloadBinaryFile } from '../../../shared/utils/download';
+import { signingNeed, type InputSigningFacts } from './psbt-signing';
 import type {
   FeeWarning,
   PsbtDocument,
@@ -19,13 +21,6 @@ const DRAFTS_STORAGE_KEY = 'psbt_drafts_v1';
 /** Binary .psbt files start with the magic bytes "psbt\xff" */
 const PSBT_MAGIC = [0x70, 0x73, 0x62, 0x74, 0xff];
 
-/**
- * PsbtService digests raw PSBTs into view models and persists drafts.
- *
- * All heavy lifting is delegated to Bitcoin Core via decodepsbt/analyzepsbt —
- * this service only orchestrates the calls and classifies outputs
- * (external / mine / change) against the active wallet.
- */
 /**
  * The data carried by an OP_RETURN script, as hex (all pushes concatenated).
  *
@@ -60,6 +55,138 @@ export function opReturnPayloadHex(scriptHex: string | undefined): string | unde
   return payload || undefined;
 }
 
+/** The node's decodepsbt/analyzepsbt input, in backend-neutral form. */
+export function coreInputs(decoded: DecodedPsbt, analysis: PsbtAnalysis): RawInput[] {
+  return decoded.tx.vin.map((vin, index) => {
+    const psbtIn = decoded.inputs[index] ?? {};
+    const inAnalysis = analysis.inputs?.[index];
+    // Segwit inputs carry the spent output itself; legacy inputs carry the
+    // whole previous transaction — read the same facts from either.
+    const prevout = psbtIn.witness_utxo
+      ? { value: psbtIn.witness_utxo.amount, scriptPubKey: psbtIn.witness_utxo.scriptPubKey }
+      : psbtIn.non_witness_utxo?.vout?.find(o => o.n === vin.vout);
+    const missing = inAnalysis?.missing;
+    // analyzepsbt can only enumerate missing signatures once it has the
+    // UTXO and the full script.
+    const nodeKnowsRequirement =
+      inAnalysis !== undefined &&
+      missing?.witnessscript === undefined &&
+      missing?.redeemscript === undefined &&
+      (missing?.pubkeys?.length ?? 0) === 0;
+    return {
+      txid: vin.txid,
+      vout: vin.vout,
+      address: prevout?.scriptPubKey?.address,
+      amount: prevout?.value,
+      scriptType: prevout?.scriptPubKey?.type,
+      isFinal:
+        inAnalysis?.is_final ??
+        (psbtIn.final_scriptwitness !== undefined || psbtIn.final_scriptSig !== undefined),
+      hasUtxo:
+        inAnalysis?.has_utxo ??
+        (psbtIn.witness_utxo !== undefined || psbtIn.non_witness_utxo !== undefined),
+      scriptHex: prevout?.scriptPubKey?.hex,
+      redeemScriptHex: psbtIn.redeem_script?.hex,
+      witnessScriptHex: psbtIn.witness_script?.hex,
+      sigPubkeys: Object.keys(psbtIn.partial_signatures ?? {}),
+      taprootKeySig: psbtIn.taproot_key_path_sig !== undefined,
+      nodeMissingSigs: nodeKnowsRequirement ? (missing?.signatures?.length ?? 0) : undefined,
+    };
+  });
+}
+
+/** The client-side decode/analyze input, in backend-neutral form. */
+export function remoteInputs(decoded: BtcxPsbtDecode, analysis: BtcxPsbtAnalyze): RawInput[] {
+  const analysisByIndex = new Map(analysis.inputs.map(i => [i.index, i]));
+  return decoded.vin.map((vin, index) => {
+    const psbtIn = decoded.inputs[index];
+    const inAnalysis = analysisByIndex.get(index);
+    return {
+      txid: vin.txid,
+      vout: vin.vout,
+      address: psbtIn?.utxoAddress,
+      amount: psbtIn?.utxoValueSat !== undefined ? psbtIn.utxoValueSat / 1e8 : undefined,
+      scriptType: psbtIn?.scriptType,
+      isFinal: inAnalysis?.isFinal ?? psbtIn?.isFinal ?? false,
+      hasUtxo:
+        inAnalysis?.hasUtxo ?? (psbtIn?.hasWitnessUtxo || psbtIn?.hasNonWitnessUtxo) ?? false,
+      scriptHex: psbtIn?.utxoScriptHex,
+      redeemScriptHex: psbtIn?.redeemScriptHex,
+      witnessScriptHex: psbtIn?.witnessScriptHex,
+      sigPubkeys: psbtIn?.sigPubkeys ?? [],
+      taprootKeySig: psbtIn?.taprootKeySig ?? false,
+    };
+  });
+}
+
+/** Signature progress of one input — the same rules for both backends. */
+export function digestInput(index: number, raw: RawInput): PsbtInputView {
+  const sigCount = raw.sigPubkeys.length + (raw.taprootKeySig ? 1 : 0);
+  const need = signingNeed(raw);
+  let requiredSigs: number | undefined;
+  let missingSigs = 0;
+  if (need) {
+    requiredSigs = need.required;
+    missingSigs = need.required - need.have;
+  } else if (!raw.isFinal && raw.hasUtxo && raw.nodeMissingSigs !== undefined) {
+    // A script the shared rules do not read: the node's own verdict.
+    missingSigs = raw.nodeMissingSigs;
+    requiredSigs = sigCount + missingSigs;
+  }
+  return {
+    index,
+    txid: raw.txid,
+    vout: raw.vout,
+    address: raw.address,
+    amount: raw.amount,
+    scriptType: raw.scriptType,
+    sigCount,
+    missingSigs,
+    requiredSigs,
+    // Nothing more needed from signers: final, or the script's requirement
+    // is known and met. An unknown requirement is never "satisfied".
+    satisfied: raw.isFinal || (requiredSigs !== undefined && missingSigs === 0),
+    isFinal: raw.isFinal,
+    hasUtxo: raw.hasUtxo,
+  };
+}
+
+/** One input as either backend reports it, before the shared digest. */
+export interface RawInput extends InputSigningFacts {
+  txid: string;
+  vout: number;
+  address?: string;
+  amount?: number;
+  scriptType?: string;
+  /**
+   * The node's own count of missing signatures — only consulted for scripts
+   * the shared rules cannot read (anything but single-key / plain multisig).
+   */
+  nodeMissingSigs?: number;
+}
+
+/** Document-level values the backends report directly. */
+interface RawTotals {
+  unsignedTxid: string;
+  locktime: number;
+  /** BTCX */
+  fee?: number;
+  vsize?: number;
+  /** sat/vB */
+  feeRate?: number;
+  /** The backend's next role: updater | signer | finalizer | extractor. */
+  nextRole: string;
+}
+
+/**
+ * PsbtService digests raw PSBTs into view models and persists drafts.
+ *
+ * Decoding is the backend's job (the node's decodepsbt/analyzepsbt, or the
+ * client-side equivalents in remote mode); everything the review screen
+ * DERIVES from it — signature progress, status, totals, notices — is
+ * computed here by ONE code path for both backends (`assemble`), so the
+ * same PSBT reads the same in either mode.
+ */
 @Injectable({ providedIn: 'root' })
 export class PsbtService {
   private readonly walletRpc = inject(WalletRpcService);
@@ -80,17 +207,87 @@ export class PsbtService {
    * instead of the node's decodepsbt/analyzepsbt.
    */
   async buildDocument(base64: string): Promise<PsbtDocument> {
-    if (this.nodeService.isRemote()) {
-      return this.buildDocumentRemote(base64.trim());
-    }
     const psbt = base64.trim();
+    return this.nodeService.isRemote()
+      ? this.buildDocumentRemote(psbt)
+      : this.buildDocumentCore(psbt);
+  }
+
+  /** Node modes: decodepsbt + analyzepsbt, ownership via getaddressinfo. */
+  private async buildDocumentCore(psbt: string): Promise<PsbtDocument> {
     const [decoded, analysis] = await Promise.all([
       this.walletRpc.decodePsbt(psbt),
       this.walletRpc.analyzePsbt(psbt),
     ]);
-
-    const inputs = this.buildInputs(decoded, analysis);
     const outputs = await this.buildOutputs(decoded);
+    return this.assemble(psbt, coreInputs(decoded, analysis), outputs, {
+      unsignedTxid: decoded.tx.txid,
+      locktime: decoded.tx.locktime,
+      fee: decoded.fee ?? analysis.fee,
+      // analyzepsbt estimates the signed size; the unsigned size is only
+      // the last resort (it understates, so the rate reads too high).
+      vsize: analysis.estimated_vsize ?? decoded.tx.vsize,
+      // estimated_feerate is BTC/kvB → sat/vB
+      feeRate: analysis.estimated_feerate ? (analysis.estimated_feerate * 1e8) / 1000 : undefined,
+      nextRole: analysis.next,
+    });
+  }
+
+  /**
+   * Remote mode: the client-side decode/analyze commands. Output ownership
+   * comes from the open wallet's keychains (stamped by the decoder), with
+   * the wallet's UTXO addresses as a fallback.
+   */
+  private async buildDocumentRemote(psbt: string): Promise<PsbtDocument> {
+    const [decoded, analysis] = await Promise.all([
+      this.btcxWallet.psbtDecode(psbt),
+      this.btcxWallet.psbtAnalyze(psbt),
+    ]);
+
+    let ownAddresses = new Set<string>();
+    try {
+      const utxos = await this.btcxWallet.utxos();
+      ownAddresses = new Set(utxos.map(u => u.address).filter((a): a is string => !!a));
+    } catch {
+      // Wallet closed — every non-data output classifies as external.
+    }
+    const outputs: PsbtOutputView[] = decoded.vout.map(vout => {
+      if (vout.opReturn) {
+        return {
+          index: vout.n,
+          amount: vout.valueSat / 1e8,
+          kind: 'data',
+          dataHex: opReturnPayloadHex(vout.scriptHex),
+        };
+      }
+      const kind: PsbtOutputView['kind'] = vout.isChange
+        ? 'change'
+        : vout.isMine || (vout.address && ownAddresses.has(vout.address))
+          ? 'mine'
+          : 'external';
+      return { index: vout.n, address: vout.address, amount: vout.valueSat / 1e8, kind };
+    });
+
+    return this.assemble(psbt, remoteInputs(decoded, analysis), outputs, {
+      unsignedTxid: decoded.txid,
+      locktime: decoded.locktime,
+      fee: decoded.feeSat !== undefined ? decoded.feeSat / 1e8 : undefined,
+      vsize: analysis.estimatedVsize,
+      feeRate: analysis.estimatedFeeRateSatVb,
+      nextRole: analysis.next,
+    });
+  }
+
+  /**
+   * THE digest — everything the review screen derives, for both backends.
+   */
+  private assemble(
+    psbt: string,
+    rawInputs: RawInput[],
+    outputs: PsbtOutputView[],
+    totals: RawTotals
+  ): PsbtDocument {
+    const inputs = rawInputs.map((raw, index) => digestInput(index, raw));
 
     const sendingTotal = outputs
       .filter(o => o.kind === 'external' || o.kind === 'mine')
@@ -98,38 +295,42 @@ export class PsbtService {
     const changeTotal = outputs
       .filter(o => o.kind === 'change')
       .reduce((sum, o) => sum + o.amount, 0);
-
-    const allUtxosKnown = inputs.every(i => i.hasUtxo);
-    const totalInput = allUtxosKnown
+    const totalInput = inputs.every(i => i.hasUtxo && i.amount !== undefined)
       ? inputs.reduce((sum, i) => sum + (i.amount ?? 0), 0)
       : undefined;
 
-    const fee = decoded.fee ?? analysis.fee;
-    const vsize = analysis.estimated_vsize ?? decoded.tx.vsize;
+    const { fee, vsize } = totals;
     // No change output, yet the fee could have paid for one: the fee exceeds
     // a P2WSH dust change (330 sat, the highest dust bar among our output
     // types) plus min relay (0.1 sat/vB) for this size, so the leftover was
-    // folded into the fee by the node's dust rule
+    // folded into the fee by the dust rule
     const changeAbsorbed =
       fee !== undefined &&
       vsize !== undefined &&
       outputs.length > 0 &&
       changeTotal === 0 &&
       fee * 1e8 > 330 + vsize * 0.1;
-    // estimated_feerate is BTC/kvB → sat/vB
-    let feeRate = analysis.estimated_feerate
-      ? (analysis.estimated_feerate * 1e8) / 1000
-      : undefined;
+    let feeRate = totals.feeRate;
     if (feeRate === undefined && fee !== undefined && vsize) {
       feeRate = (fee * 1e8) / vsize;
     }
 
+    const allFinal = inputs.length > 0 && inputs.every(i => i.isFinal);
+    const allSatisfied = inputs.length > 0 && inputs.every(i => i.satisfied);
+    const status: PsbtStatus = allFinal
+      ? 'finalized'
+      : allSatisfied || totals.nextRole === 'finalizer' || totals.nextRole === 'extractor'
+        ? 'ready'
+        : inputs.some(i => i.sigCount > 0 || i.isFinal)
+          ? 'partial'
+          : 'unsigned';
+
     return {
       base64: psbt,
       sizeBytes: this.base64ByteLength(psbt),
-      unsignedTxid: decoded.tx.txid,
-      status: this.deriveStatus(inputs, analysis),
-      nextRole: analysis.next,
+      unsignedTxid: totals.unsignedTxid,
+      status,
+      nextRole: totals.nextRole,
       inputs,
       outputs,
       satisfiedInputs: inputs.filter(i => i.satisfied).length,
@@ -144,165 +345,8 @@ export class PsbtService {
       changeTotal,
       changeAbsorbed,
       totalInput,
-      locktime: decoded.tx.locktime,
+      locktime: totals.locktime,
     };
-  }
-
-  /**
-   * Remote-mode document build over the client-side PSBT commands. Output
-   * ownership is classified against the local wallet's known UTXO/receive
-   * addresses where possible; unknown addresses degrade to 'external'
-   * (change detection has no getaddressinfo analog here).
-   */
-  private async buildDocumentRemote(psbt: string): Promise<PsbtDocument> {
-    const [decoded, analysis] = await Promise.all([
-      this.btcxWallet.psbtDecode(psbt),
-      this.btcxWallet.psbtAnalyze(psbt),
-    ]);
-
-    const analysisByIndex = new Map(analysis.inputs.map(i => [i.index, i]));
-    const inputs: PsbtInputView[] = decoded.vin.map((vin, index) => {
-      const psbtIn = decoded.inputs[index];
-      const inAnalysis = analysisByIndex.get(index);
-      const isFinal = inAnalysis?.isFinal ?? psbtIn?.isFinal ?? false;
-      const hasUtxo =
-        inAnalysis?.hasUtxo ?? (psbtIn?.hasWitnessUtxo || psbtIn?.hasNonWitnessUtxo) ?? false;
-      const sigCount = psbtIn?.partialSigs ?? 0;
-      return {
-        index,
-        txid: vin.txid,
-        vout: vin.vout,
-        address: psbtIn?.utxoAddress,
-        amount: psbtIn?.utxoValueSat !== undefined ? psbtIn.utxoValueSat / 1e8 : undefined,
-        scriptType: undefined,
-        sigCount,
-        missingSigs: isFinal || sigCount > 0 ? 0 : 1,
-        // The local wallet is single-sig BIP-84; foreign inputs are unknown.
-        requiredSigs: undefined,
-        satisfied: isFinal || sigCount > 0,
-        isFinal,
-        hasUtxo,
-      };
-    });
-
-    // Classify outputs against the wallet's own known addresses (UTXO set
-    // — cheap cache read). Change stays 'external' when unknown.
-    let ownAddresses = new Set<string>();
-    try {
-      const utxos = await this.btcxWallet.utxos();
-      ownAddresses = new Set(utxos.map(u => u.address).filter((a): a is string => !!a));
-    } catch {
-      // Wallet closed — every non-data output classifies as external.
-    }
-    const outputs: PsbtOutputView[] = decoded.vout.map(vout => {
-      if (vout.opReturn) {
-        // script hex = 6a <pushlen> <data...>
-        return {
-          index: vout.n,
-          amount: vout.valueSat / 1e8,
-          kind: 'data',
-          dataHex: opReturnPayloadHex(vout.scriptHex),
-        };
-      }
-      // The decoder stamps the open wallet's keychains on each output, so
-      // change is recognised as change (not 'mine'); the UTXO-address set
-      // stays as the fallback for a closed wallet.
-      const kind: PsbtOutputView['kind'] = vout.isChange
-        ? 'change'
-        : vout.isMine || (vout.address && ownAddresses.has(vout.address))
-          ? 'mine'
-          : 'external';
-      return { index: vout.n, address: vout.address, amount: vout.valueSat / 1e8, kind };
-    });
-
-    const sendingTotal = outputs
-      .filter(o => o.kind === 'external' || o.kind === 'mine')
-      .reduce((sum, o) => sum + o.amount, 0);
-    const changeTotal = outputs
-      .filter(o => o.kind === 'change')
-      .reduce((sum, o) => sum + o.amount, 0);
-    const allUtxosKnown = inputs.every(i => i.hasUtxo);
-    const totalInput = allUtxosKnown
-      ? inputs.reduce((sum, i) => sum + (i.amount ?? 0), 0)
-      : undefined;
-
-    const fee = decoded.feeSat !== undefined ? decoded.feeSat / 1e8 : undefined;
-    const vsize = analysis.estimatedVsize;
-    let feeRate = analysis.estimatedFeeRateSatVb;
-    if (feeRate === undefined && fee !== undefined && vsize) {
-      feeRate = (fee * 1e8) / vsize;
-    }
-
-    const status: PsbtStatus =
-      inputs.length > 0 && inputs.every(i => i.isFinal)
-        ? 'finalized'
-        : analysis.next === 'finalizer' || analysis.next === 'extractor'
-          ? 'ready'
-          : inputs.some(i => i.sigCount > 0 || i.isFinal)
-            ? 'partial'
-            : 'unsigned';
-
-    return {
-      base64: psbt,
-      sizeBytes: this.base64ByteLength(psbt),
-      unsignedTxid: decoded.txid,
-      status,
-      nextRole: analysis.next,
-      inputs,
-      outputs,
-      satisfiedInputs: inputs.filter(i => i.satisfied).length,
-      sigsCollected: inputs.filter(i => !i.isFinal).reduce((sum, i) => sum + i.sigCount, 0),
-      sigsRequired: undefined,
-      fee,
-      feeRate,
-      vsize,
-      sendingTotal,
-      changeTotal,
-      changeAbsorbed: false,
-      totalInput,
-      locktime: decoded.locktime,
-    };
-  }
-
-  private buildInputs(decoded: DecodedPsbt, analysis: PsbtAnalysis): PsbtInputView[] {
-    return decoded.tx.vin.map((vin, index) => {
-      const psbtIn = decoded.inputs[index] ?? {};
-      const inAnalysis = analysis.inputs?.[index];
-      const isFinal =
-        inAnalysis?.is_final ??
-        (psbtIn.final_scriptwitness !== undefined || psbtIn.final_scriptSig !== undefined);
-      const hasUtxo =
-        inAnalysis?.has_utxo ??
-        (psbtIn.witness_utxo !== undefined || psbtIn.non_witness_utxo !== undefined);
-      const sigCount = Object.keys(psbtIn.partial_signatures ?? {}).length;
-      const missingSigs = inAnalysis?.missing?.signatures?.length ?? 0;
-      // analyzepsbt can only enumerate missing signatures once it has the
-      // UTXO and the full script; without them the requirement is unknown
-      // (never assume "nothing missing" for a foreign or incomplete input).
-      const missing = inAnalysis?.missing;
-      const requirementKnown =
-        !isFinal &&
-        hasUtxo &&
-        inAnalysis !== undefined &&
-        missing?.witnessscript === undefined &&
-        missing?.redeemscript === undefined &&
-        (missing?.pubkeys?.length ?? 0) === 0;
-      const requiredSigs = requirementKnown ? sigCount + missingSigs : undefined;
-      return {
-        index,
-        txid: vin.txid,
-        vout: vin.vout,
-        address: psbtIn.witness_utxo?.scriptPubKey?.address,
-        amount: psbtIn.witness_utxo?.amount,
-        scriptType: psbtIn.witness_utxo?.scriptPubKey?.type,
-        sigCount,
-        missingSigs,
-        requiredSigs,
-        satisfied: isFinal || (requiredSigs !== undefined && missingSigs === 0 && sigCount > 0),
-        isFinal,
-        hasUtxo,
-      };
-    });
   }
 
   private async buildOutputs(decoded: DecodedPsbt): Promise<PsbtOutputView[]> {
@@ -326,13 +370,6 @@ export class PsbtService {
         return { index, address, amount: vout.value, kind };
       })
     );
-  }
-
-  private deriveStatus(inputs: PsbtInputView[], analysis: PsbtAnalysis): PsbtStatus {
-    if (inputs.length > 0 && inputs.every(i => i.isFinal)) return 'finalized';
-    if (analysis.next === 'finalizer' || analysis.next === 'extractor') return 'ready';
-    if (inputs.some(i => i.sigCount > 0 || i.isFinal)) return 'partial';
-    return 'unsigned';
   }
 
   /**

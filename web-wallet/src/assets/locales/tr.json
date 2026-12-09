@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "{seconds} sn önce eşitlendi",
   "wallet_name_invalid_local": "1–32 harf, rakam, '-' veya '_' kullanın",
   "wallet_name_hint_local": "Yalnızca harf, rakam, '-' ve '_'",
-  "psbt_join_unavailable_remote": "Birleştirme uzak modda kullanılamaz",
   "feature_unavailable_remote": "Bu özellik uzak (Electrum) modda kullanılamaz",
   "setup_solo_not_available_remote": "Solo madencilik yerel bir düğüm gerektirir — uzak (Electrum) modda kullanılamaz",
   "move_up": "Yukarı taşı",

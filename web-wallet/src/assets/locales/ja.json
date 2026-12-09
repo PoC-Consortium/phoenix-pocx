@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "{seconds} 秒前に同期",
   "wallet_name_invalid_local": "1〜32 文字の英字、数字、「-」または「_」を使用してください",
   "wallet_name_hint_local": "英字、数字、「-」および「_」のみ",
-  "psbt_join_unavailable_remote": "結合はリモートモードでは利用できません",
   "feature_unavailable_remote": "この機能はリモート（Electrum）モードでは利用できません",
   "setup_solo_not_available_remote": "ソロマイニングにはローカルノードが必要です — リモート（Electrum）モードでは利用できません",
   "move_up": "上へ移動",

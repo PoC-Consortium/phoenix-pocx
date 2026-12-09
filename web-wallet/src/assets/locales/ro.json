@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "sincronizat acum {seconds}s",
   "wallet_name_invalid_local": "Folosește 1–32 litere, cifre, '-' sau '_'",
   "wallet_name_hint_local": "Doar litere, cifre, '-' și '_'",
-  "psbt_join_unavailable_remote": "Combinarea nu este disponibilă în modul la distanță",
   "feature_unavailable_remote": "Această funcție nu este disponibilă în modul la distanță (Electrum)",
   "setup_solo_not_available_remote": "Mineritul solo necesită un nod local — indisponibil în modul la distanță (Electrum)",
   "move_up": "Mută în sus",

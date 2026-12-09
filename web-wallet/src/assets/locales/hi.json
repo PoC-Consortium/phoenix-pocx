@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "{seconds} सेकंड पहले सिंक किया गया",
   "wallet_name_invalid_local": "1–32 अक्षर, अंक, '-' या '_' का उपयोग करें",
   "wallet_name_hint_local": "केवल अक्षर, अंक, '-' और '_'",
-  "psbt_join_unavailable_remote": "रिमोट मोड में जॉइन उपलब्ध नहीं है",
   "feature_unavailable_remote": "यह सुविधा रिमोट (Electrum) मोड में उपलब्ध नहीं है",
   "setup_solo_not_available_remote": "सोलो माइनिंग के लिए स्थानीय नोड आवश्यक है — रिमोट (Electrum) मोड में उपलब्ध नहीं है",
   "move_up": "ऊपर ले जाएं",

@@ -1169,6 +1169,8 @@ pub fn run() {
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_psbt_combine,
             #[cfg(feature = "wallet")]
+            btcx_wallet::commands::btcx_psbt_join,
+            #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_wallet_create_funded_psbt,
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_wallet_commit_tx,

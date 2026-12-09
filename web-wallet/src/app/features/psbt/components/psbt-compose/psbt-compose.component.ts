@@ -370,22 +370,18 @@ const UTXO_PAGE_SIZE = 10;
             </mat-form-field>
           }
 
-          <!-- Custom change is Core-only: bdk derives change from the
-               internal keychain and has no custom-change hook (#209). -->
-          @if (!isRemote()) {
-            <div class="change-row">
-              <div class="option-info">
-                <span class="option-label">{{ 'psbt_change_auto' | i18n }}</span>
-                <span class="option-hint">{{ 'psbt_change_auto_hint' | i18n }}</span>
-              </div>
-              <mat-slide-toggle
-                [checked]="autoChange()"
-                (change)="onAutoChangeToggle($event.checked)"
-              >
-              </mat-slide-toggle>
+          <div class="change-row">
+            <div class="option-info">
+              <span class="option-label">{{ 'psbt_change_auto' | i18n }}</span>
+              <span class="option-hint">{{ 'psbt_change_auto_hint' | i18n }}</span>
             </div>
-          }
-          @if (!isRemote() && !autoChange()) {
+            <mat-slide-toggle
+              [checked]="autoChange()"
+              (change)="onAutoChangeToggle($event.checked)"
+            >
+            </mat-slide-toggle>
+          </div>
+          @if (!autoChange()) {
             <mat-form-field appearance="outline" class="data-field">
               <mat-label>{{ 'psbt_change_address' | i18n }}</mat-label>
               <input
@@ -1591,6 +1587,20 @@ export class PsbtComposeComponent implements OnInit {
 
   /** Wallet's known receive addresses for the custom-change picker */
   async loadReceiveAddresses(): Promise<void> {
+    if (this.isRemote()) {
+      try {
+        const addresses = await this.btcxWallet.addresses();
+        this.receiveAddresses.set(
+          addresses
+            .slice(-20)
+            .reverse()
+            .map(a => a.address)
+        );
+      } catch {
+        this.receiveAddresses.set([]);
+      }
+      return;
+    }
     const walletName = this.walletManager.activeWallet;
     if (!walletName) return;
     try {
@@ -1830,10 +1840,8 @@ export class PsbtComposeComponent implements OnInit {
 
     try {
       if (this.isRemote()) {
-        // Client-side compose now carries coin control, OP_RETURN data,
-        // locktime and subtract-fee (RBF always on). Custom change is the
-        // one Core-only remainder — bdk has no custom-change hook (#209) —
-        // and its UI is hidden in remote mode.
+        // Client-side compose carries the same options as the node's
+        // walletcreatefundedpsbt call below, with the same meaning.
         const psbt = await this.btcxWallet.createFundedPsbt(
           this.outputs().map(o => ({
             address: o.address.trim(),
@@ -1843,8 +1851,14 @@ export class PsbtComposeComponent implements OnInit {
           {
             utxos: this.manualCoins() ? [...this.selectedOutpoints()] : undefined,
             dataHex: this.showData() && this.dataHex.trim() ? this.dataHex.trim() : undefined,
-            locktime: this.useLocktime() && this.locktime ? this.locktime : undefined,
+            // "Off" is locktime 0, exactly as on the node path.
+            locktime: this.useLocktime() ? (this.locktime ?? 0) : 0,
             subtractFeeOutput: this.subtractFeeIndex() ?? undefined,
+            replaceable: this.rbf(),
+            changeAddress:
+              this.autoChange() || !this.changeAddress.trim()
+                ? undefined
+                : this.changeAddress.trim(),
           }
         );
         const doc = await this.btcxWallet.psbtDecode(psbt);

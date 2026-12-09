@@ -438,7 +438,16 @@ export interface BtcxPsbtDecode {
     hasNonWitnessUtxo: boolean;
     utxoValueSat?: number;
     utxoAddress?: string;
+    /** scriptPubKey of the spent output (hex). */
+    utxoScriptHex?: string;
+    /** Script class in the node's naming (`witness_v0_keyhash`, …). */
+    scriptType?: string;
+    redeemScriptHex?: string;
+    witnessScriptHex?: string;
     partialSigs: number;
+    /** Public keys (hex) with a partial signature. */
+    sigPubkeys: string[];
+    taprootKeySig: boolean;
     isFinal: boolean;
   }[];
   feeSat?: number;
@@ -447,7 +456,15 @@ export interface BtcxPsbtDecode {
 
 /** Client-side PSBT analysis result (`btcx_psbt_analyze`). */
 export interface BtcxPsbtAnalyze {
-  inputs: { index: number; hasUtxo: boolean; isFinal: boolean; next: string }[];
+  inputs: {
+    index: number;
+    hasUtxo: boolean;
+    isFinal: boolean;
+    /** Signatures the script requires; absent when not derivable. */
+    requiredSigs?: number;
+    missingSigs?: number;
+    next: string;
+  }[];
   next: 'updater' | 'signer' | 'finalizer' | 'extractor';
   feeSat?: number;
   estimatedVsize?: number;
@@ -1215,6 +1232,11 @@ export class BtcxWalletService {
     return invoke<BtcxPsbtProcessResult>('btcx_psbt_finalize', { psbtBase64 });
   }
 
+  /** Join distinct PSBTs into one transaction — client-side `joinpsbts`. */
+  async psbtJoin(psbts: string[]): Promise<string> {
+    return invoke<string>('btcx_psbt_join', { psbts });
+  }
+
   /** Merge signatures from several copies — client-side `combinepsbt`. */
   async psbtCombine(psbts: string[]): Promise<string> {
     return invoke<string>('btcx_psbt_combine', { psbts });
@@ -1245,6 +1267,10 @@ export class BtcxWalletService {
       locktime?: number;
       /** Take the fee out of this output index (Core's subtractFeeFromOutputs). */
       subtractFeeOutput?: number;
+      /** Signal BIP-125 replaceability (default true). */
+      replaceable?: boolean;
+      /** Send the change here instead of the wallet's own change chain. */
+      changeAddress?: string;
     }
   ): Promise<string> {
     return invoke<string>('btcx_wallet_create_funded_psbt', {

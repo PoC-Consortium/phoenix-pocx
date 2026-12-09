@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "{seconds}s geleden gesynchroniseerd",
   "wallet_name_invalid_local": "Gebruik 1–32 letters, cijfers, '-' of '_'",
   "wallet_name_hint_local": "Alleen letters, cijfers, '-' en '_'",
-  "psbt_join_unavailable_remote": "Samenvoegen is niet beschikbaar in externe modus",
   "feature_unavailable_remote": "Deze functie is niet beschikbaar in externe modus (Electrum)",
   "setup_solo_not_available_remote": "Solo-mining vereist een lokale node — niet beschikbaar in externe modus (Electrum)",
   "move_up": "Omhoog verplaatsen",

@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "synkronoitu {seconds} s sitten",
   "wallet_name_invalid_local": "Käytä 1–32 kirjainta, numeroa, ”-” tai ”_”",
   "wallet_name_hint_local": "Vain kirjaimia, numeroita, ”-” ja ”_”",
-  "psbt_join_unavailable_remote": "Yhdistäminen ei ole käytettävissä etätilassa",
   "feature_unavailable_remote": "Tämä ominaisuus ei ole käytettävissä etätilassa (Electrum)",
   "setup_solo_not_available_remote": "Yksinlouhinta tarvitsee paikallisen solmun — ei käytettävissä etätilassa (Electrum)",
   "move_up": "Siirrä ylös",

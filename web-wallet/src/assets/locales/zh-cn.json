@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "{seconds} 秒前已同步",
   "wallet_name_invalid_local": "使用 1–32 个字母、数字、“-”或“_”",
   "wallet_name_hint_local": "仅限字母、数字、“-”和“_”",
-  "psbt_join_unavailable_remote": "远程模式下无法使用合并",
   "feature_unavailable_remote": "此功能在远程（Electrum）模式下不可用",
   "setup_solo_not_available_remote": "独立挖矿需要本地节点——在远程（Electrum）模式下不可用",
   "move_up": "上移",

@@ -1200,7 +1200,6 @@
   "electrum_synced_ago": "synced {seconds}s ago",
   "wallet_name_invalid_local": "Use 1-32 letters, digits, '-' or '_'",
   "wallet_name_hint_local": "Letters, digits, '-' and '_' only",
-  "psbt_join_unavailable_remote": "Join is not available in remote mode",
   "feature_unavailable_remote": "This feature is not available in remote (Electrum) mode",
   "setup_solo_not_available_remote": "Solo mining needs a local node — not available in remote (Electrum) mode",
   "move_up": "Move up",

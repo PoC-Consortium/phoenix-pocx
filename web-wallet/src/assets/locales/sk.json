@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "synchronizované pred {seconds} s",
   "wallet_name_invalid_local": "Použite 1–32 písmen, číslic, „-“ alebo „_“",
   "wallet_name_hint_local": "Iba písmená, číslice, „-“ a „_“",
-  "psbt_join_unavailable_remote": "Zlúčenie nie je vo vzdialenom režime k dispozícii",
   "feature_unavailable_remote": "Táto funkcia nie je k dispozícii vo vzdialenom (Electrum) režime",
   "setup_solo_not_available_remote": "Sólo ťažba vyžaduje lokálny uzol — nie je k dispozícii vo vzdialenom (Electrum) režime",
   "move_up": "Presunúť nahor",
