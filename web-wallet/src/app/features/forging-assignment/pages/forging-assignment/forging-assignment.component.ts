@@ -1,4 +1,13 @@
-import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  computed,
+  effect,
+  untracked,
+  OnInit,
+  OnDestroy,
+} from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
@@ -33,6 +42,7 @@ import {
   MiningRpcService,
   AssignmentState,
   AssignmentStatus,
+  applyPendingAssignment,
 } from '../../../../bitcoin/services/rpc/mining-rpc.service';
 import { WalletRpcService } from '../../../../bitcoin/services/rpc/wallet-rpc.service';
 import { BlockchainRpcService } from '../../../../bitcoin/services/rpc/blockchain-rpc.service';
@@ -42,6 +52,7 @@ import { NodeService } from '../../../../node/services/node.service';
 import { AppModeService } from '../../../../core/services/app-mode.service';
 import { BtcxWalletService } from '../../../../core/services/btcx-wallet.service';
 import { MiningService } from '../../../../mining/services';
+import { BlockchainStateService } from '../../../../bitcoin/services/blockchain-state.service';
 import { PageHeaderComponent } from '../../../mobile-wallet/components/page-header/page-header.component';
 import {
   PoolAddressOption,
@@ -201,8 +212,12 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
                   <div class="detail-row">
                     <span class="detail-label">{{ 'activates_at_block' | i18n }}</span>
                     <span class="detail-value">
-                      {{ s.activation_height | number }}
-                      · {{ blocksRemaining(s) }} {{ 'blocks_remaining' | i18n }}
+                      @if (s.activation_height) {
+                        {{ s.activation_height | number }}
+                        · {{ blocksRemaining(s) }} {{ 'blocks_remaining' | i18n }}
+                      } @else {
+                        {{ 'pending_confirmation' | i18n }}
+                      }
                     </span>
                   </div>
                 }
@@ -228,8 +243,12 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
                   <div class="detail-row">
                     <span class="detail-label">{{ 'effective_at_block' | i18n }}</span>
                     <span class="detail-value">
-                      {{ s.revocation_effective_height | number }}
-                      · {{ blocksRemaining(s) }} {{ 'blocks_remaining' | i18n }}
+                      @if (s.revocation_effective_height) {
+                        {{ s.revocation_effective_height | number }}
+                        · {{ blocksRemaining(s) }} {{ 'blocks_remaining' | i18n }}
+                      } @else {
+                        {{ 'pending_confirmation' | i18n }}
+                      }
                     </span>
                   </div>
                 }
@@ -861,7 +880,26 @@ export class ForgingAssignmentComponent implements OnInit, OnDestroy {
   /** Shell-aware back/exit target (desktop dashboard or mobile home). */
   readonly backTarget = this.appMode.pageRoute('/dashboard');
 
+  private readonly blockchainState = inject(BlockchainStateService);
+
   private readonly destroy$ = new Subject<void>();
+
+  /**
+   * While an assignment is in transition (ASSIGNING / REVOKING) the shown
+   * status follows the chain: every new block re-reads it quietly, so the
+   * countdown and the final state arrive without a manual refresh. Settled
+   * states never poll (in remote mode a status read is an Electrum history
+   * fetch).
+   */
+  private readonly followTransition = effect(() => {
+    const height = this.blockchainState.blockHeight();
+    untracked(() => {
+      const status = this.status();
+      if (!status || height <= status.height) return;
+      if (status.state !== 'ASSIGNING' && status.state !== 'REVOKING') return;
+      void this.checkStatus(true);
+    });
+  });
 
   /**
    * Wallet addresses offered as plot addresses. Remote mode: addresses
@@ -872,6 +910,7 @@ export class ForgingAssignmentComponent implements OnInit, OnDestroy {
   readonly walletAddresses = signal<string[]>([]);
   readonly status = signal<AssignmentStatus | null>(null);
   readonly statusLoading = signal(false);
+  private statusRefreshing = false;
   readonly statusError = signal<string | null>(null);
   readonly busy = signal(false);
   readonly forgingValid = signal(false);
@@ -1147,23 +1186,34 @@ export class ForgingAssignmentComponent implements OnInit, OnDestroy {
     }
   }
 
-  async checkStatus(): Promise<void> {
+  /**
+   * Read the assignment status of the entered plot address. `quiet` keeps
+   * the current status on screen while reading (no spinner, and a failed
+   * read leaves it untouched) — used by the per-block follow-up.
+   */
+  async checkStatus(quiet = false): Promise<void> {
     const address = this.plotAddress;
-    if (!address || this.statusLoading()) return;
-    this.statusLoading.set(true);
-    this.statusError.set(null);
-    this.status.set(null);
+    if (!address || this.statusLoading() || this.statusRefreshing) return;
+    if (quiet) {
+      this.statusRefreshing = true;
+    } else {
+      this.statusLoading.set(true);
+      this.statusError.set(null);
+      this.status.set(null);
+    }
     try {
       // Identical DTOs from both backends: the node's `get_assignment` RPC
       // or the client-side Electrum script-history derivation.
       const status = this.isRemote()
         ? ((await this.wallet.getAssignment(address)) as AssignmentStatus)
-        : await this.miningRpc.getAssignmentStatus(address);
-      this.status.set(status);
+        : applyPendingAssignment(await this.miningRpc.getAssignmentStatus(address));
+      // The address may have been changed while a quiet read was running.
+      if (address === this.plotAddress) this.status.set(status);
     } catch (err) {
-      this.statusError.set(`${err}`);
+      if (!quiet) this.statusError.set(`${err}`);
     } finally {
-      this.statusLoading.set(false);
+      this.statusRefreshing = false;
+      if (!quiet) this.statusLoading.set(false);
     }
   }
 

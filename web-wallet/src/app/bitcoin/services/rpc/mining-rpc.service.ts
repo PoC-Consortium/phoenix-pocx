@@ -63,6 +63,51 @@ export interface AssignmentStatus {
   revocation_txid?: string;
   revocation_height?: number;
   revocation_effective_height?: number;
+  /**
+   * An unconfirmed assignment / revocation for this plot in the node's
+   * mempool. OPTIONAL: only nodes that implement bitcoin-pocx#13 send it;
+   * older nodes report the confirmed view alone.
+   */
+  pending?: AssignmentPending;
+}
+
+export interface AssignmentPending {
+  type: 'assignment' | 'revocation';
+  txid: string;
+  /** Only for `type: 'assignment'`. */
+  forging_address?: string;
+}
+
+/**
+ * Fold the node's optional `pending` operation into the status the way the
+ * Electrum-derived status already presents an unconfirmed marker: the
+ * transition state (ASSIGNING / REVOKING) with the heights still unknown.
+ * Without `pending` (older nodes, or nothing in the mempool) the status is
+ * returned unchanged.
+ */
+export function applyPendingAssignment(status: AssignmentStatus): AssignmentStatus {
+  const pending = status.pending;
+  if (!pending) return status;
+  if (pending.type === 'assignment') {
+    return {
+      plot_address: status.plot_address,
+      height: status.height,
+      has_assignment: true,
+      state: 'ASSIGNING',
+      forging_address: pending.forging_address,
+      assignment_txid: pending.txid,
+      revoked: false,
+      pending,
+    };
+  }
+  return {
+    ...status,
+    state: 'REVOKING',
+    revoked: true,
+    revocation_txid: pending.txid,
+    revocation_height: undefined,
+    revocation_effective_height: undefined,
+  };
 }
 
 /**
