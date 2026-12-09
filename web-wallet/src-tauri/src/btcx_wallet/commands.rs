@@ -2470,7 +2470,7 @@ pub async fn btcx_psbt_wallet_process(
     blocking(move || super::psbt::wallet_process(&state, &psbt_base64)).await
 }
 
-/// Finalize a PSBT's wallet-owned inputs — client-side `finalizepsbt`.
+/// Finalize a PSBT — client-side `finalizepsbt`. Needs no open wallet.
 /// When every input ends up final the raw tx hex is included.
 #[tauri::command]
 pub async fn btcx_psbt_finalize(
@@ -2486,6 +2486,13 @@ pub async fn btcx_psbt_finalize(
 #[tauri::command]
 pub fn btcx_psbt_combine(psbts: Vec<String>) -> Result<String, String> {
     super::psbt::combine(&psbts)
+}
+
+/// Join several distinct PSBTs into one transaction — client-side
+/// `joinpsbts`. Pure; needs no wallet.
+#[tauri::command]
+pub fn btcx_psbt_join(psbts: Vec<String>) -> Result<String, String> {
+    super::psbt::join(&psbts)
 }
 
 /// Compose a funded, UNSIGNED PSBT from the open wallet — client-side

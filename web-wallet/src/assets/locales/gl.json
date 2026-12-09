@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "sincronizado hai {seconds}s",
   "wallet_name_invalid_local": "Usa de 1 a 32 letras, díxitos, '-' ou '_'",
   "wallet_name_hint_local": "Só letras, díxitos, '-' e '_'",
-  "psbt_join_unavailable_remote": "Combinar non está dispoñible no modo remoto",
   "feature_unavailable_remote": "Esta función non está dispoñible no modo remoto (Electrum)",
   "setup_solo_not_available_remote": "A minaría en solitario precisa dun nodo local — non dispoñible no modo remoto (Electrum)",
   "move_up": "Mover arriba",

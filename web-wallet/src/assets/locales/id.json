@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "disinkronkan {seconds} dtk lalu",
   "wallet_name_invalid_local": "Gunakan 1–32 huruf, angka, '-' atau '_'",
   "wallet_name_hint_local": "Hanya huruf, angka, '-' dan '_'",
-  "psbt_join_unavailable_remote": "Gabung tidak tersedia dalam mode jarak jauh",
   "feature_unavailable_remote": "Fitur ini tidak tersedia dalam mode jarak jauh (Electrum)",
   "setup_solo_not_available_remote": "Penambangan solo memerlukan node lokal — tidak tersedia dalam mode jarak jauh (Electrum)",
   "move_up": "Pindahkan ke atas",

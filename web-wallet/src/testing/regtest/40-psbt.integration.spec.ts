@@ -203,6 +203,41 @@ describe('PSBT (Core)', () => {
     await expectRejection(ctx.blockchainRpc.sendRawTransaction(finalized.hex as string));
   });
 
+  it('PSBT-08 compose options: RBF off, locktime 0 and a custom change address', async () => {
+    // The same three assertions run against the client-side composer in
+    // `regtest_mirror_psbt_parity` — both must build the same transaction.
+    const wallet = await fundedWallet(ctx, 'psbt', [1]);
+    await activate(wallet);
+    const to = await ctx.oracle.externalAddress();
+    const changeTo = await ctx.oracle.externalAddress();
+
+    const plain = await ctx.walletRpc.walletCreateFundedPsbt(wallet, [], [{ [to]: 0.25 }], 0, {
+      add_inputs: true,
+      fee_rate: 2,
+      replaceable: true,
+    });
+    const plainTx = (await ctx.walletRpc.decodePsbt(plain.psbt)).tx;
+    expect(plainTx.vin.every(i => i.sequence === 0xfffffffd)).toBeTrue();
+    expect(plainTx.locktime).withContext('locktime off is locktime 0').toBe(0);
+
+    const custom = await ctx.walletRpc.walletCreateFundedPsbt(wallet, [], [{ [to]: 0.25 }], 0, {
+      add_inputs: true,
+      fee_rate: 2,
+      replaceable: false,
+      changeAddress: changeTo,
+    });
+    const customTx = (await ctx.walletRpc.decodePsbt(custom.psbt)).tx;
+    expect(customTx.vin.every(i => i.sequence === 0xfffffffe)).toBeTrue();
+    expect(customTx.locktime).toBe(0);
+
+    const doc = await psbtService.buildDocument(custom.psbt);
+    expect(doc.outputs.filter(o => o.kind === 'change').length)
+      .withContext('change leaves the wallet')
+      .toBe(0);
+    const change = doc.outputs.find(o => o.address === changeTo);
+    expect(toSats(change?.amount ?? 0)).toBe(toSats(1) - toSats(0.25) - toSats(custom.fee));
+  });
+
   it('PSBT-07 garbage is rejected by the node, not digested', async () => {
     const message = await expectRejection(psbtService.buildDocument('bm90IGEgcHNidA=='));
     expect(message).toContain('TX decode failed');

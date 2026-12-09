@@ -2563,3 +2563,438 @@ fn regtest_mirror_restore_finds_legacy_coin_type_0() {
     wait_for_balance(&state, 40_000_000, "legacy coins in the pocket");
     state.close_runtime();
 }
+
+/// One PSBT as BOTH backends read it — the raw material of the
+/// frontend's view-parity unit test (`psbt-parity.spec.ts`).
+fn parity_case(name: &str, psbt: &str) -> serde_json::Value {
+    use phoenix_pocx_lib::btcx_wallet::psbt::{analyze, decode};
+    serde_json::json!({
+        "name": name,
+        "psbt": psbt,
+        "core": {
+            "decoded": rpc(None, "decodepsbt", serde_json::json!([psbt])),
+            "analysis": rpc(None, "analyzepsbt", serde_json::json!([psbt])),
+        },
+        "remote": {
+            "decoded": decode(WalletNetwork::Regtest, psbt, None).unwrap(),
+            "analysis": analyze(psbt).unwrap(),
+        },
+    })
+}
+
+/// The wallet's and the node's `analyzepsbt` agree on the next role and
+/// (within the DER-length slack) on the size.
+fn assert_analysis_matches_node(what: &str, psbt: &str) {
+    use phoenix_pocx_lib::btcx_wallet::psbt::analyze;
+    let ours = analyze(psbt).unwrap();
+    let node = rpc(None, "analyzepsbt", serde_json::json!([psbt]));
+    assert_eq!(
+        ours.next,
+        node["next"].as_str().unwrap(),
+        "{what}: next role"
+    );
+    if let Some(node_vsize) = node["estimated_vsize"].as_u64() {
+        let our_vsize = ours
+            .estimated_vsize
+            .unwrap_or_else(|| panic!("{what}: no vsize"));
+        assert!(
+            our_vsize.abs_diff(node_vsize) <= 2,
+            "{what}: vsize wallet {our_vsize}, node {node_vsize}"
+        );
+    }
+}
+
+/// PSBT parity with the node beyond the wallet's own single-sig coins:
+/// compose options (RBF off, locktime 0, custom change, custom change +
+/// subtract-fee), `joinpsbts`, and reading / finalizing FOREIGN inputs —
+/// k-of-n multisig, legacy P2PKH and nested segwit — without an open
+/// wallet, each compared with the node's own decode / analyze / finalize.
+#[test]
+#[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
+fn regtest_mirror_psbt_parity() {
+    use phoenix_pocx_lib::btcx_wallet::psbt::{
+        analyze, combine, commit_tx, create_funded_psbt, decode, finalize, join, wallet_process,
+        wallet_utxos, PsbtComposeOptions, PsbtRecipient,
+    };
+    let node_wallet = rpc(None, "listwallets", serde_json::json!([]))[0]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let node = Some(node_wallet.as_str());
+    let mut cases: Vec<serde_json::Value> = Vec::new();
+
+    let fx = fresh_wallet("parity");
+    let state = &fx.state;
+    let backend = state.backend().unwrap();
+    for _ in 0..4 {
+        let address = backend.wallet_new_address().unwrap();
+        fund_wallet(state, &address, 0.5);
+    }
+    let pay = |sat: u64| {
+        vec![PsbtRecipient {
+            address: miner_address(),
+            amount_sat: sat,
+        }]
+    };
+
+    // --- compose: replaceable + locktime ------------------------------------
+    let default = create_funded_psbt(state, &pay(1_000_000), Some(2.0), None).unwrap();
+    let seen = decode(WalletNetwork::Regtest, &default, Some(state)).unwrap();
+    assert!(
+        seen.vin.iter().all(|i| i.sequence == 0xFFFF_FFFD),
+        "RBF by default"
+    );
+    cases.push(parity_case("wallet-composed, unsigned", &default));
+
+    let fixed = create_funded_psbt(
+        state,
+        &pay(1_000_000),
+        Some(2.0),
+        Some(PsbtComposeOptions {
+            replaceable: Some(false),
+            locktime: Some(0),
+            ..Default::default()
+        }),
+    )
+    .unwrap();
+    let seen = decode(WalletNetwork::Regtest, &fixed, Some(state)).unwrap();
+    assert!(
+        seen.vin.iter().all(|i| i.sequence == 0xFFFF_FFFE),
+        "replaceable: false does not signal RBF"
+    );
+    assert_eq!(seen.locktime, 0, "locktime 0 is locktime 0");
+    let node_view = rpc(None, "decodepsbt", serde_json::json!([fixed]));
+    assert_eq!(node_view["tx"]["locktime"], 0);
+    assert_eq!(node_view["tx"]["vin"][0]["sequence"], 0xFFFF_FFFEu32);
+
+    // --- compose: custom change address -------------------------------------
+    let change_to = miner_address();
+    let custom = create_funded_psbt(
+        state,
+        &pay(1_000_000),
+        Some(2.0),
+        Some(PsbtComposeOptions {
+            change_address: Some(change_to.clone()),
+            ..Default::default()
+        }),
+    )
+    .unwrap();
+    let seen = decode(WalletNetwork::Regtest, &custom, Some(state)).unwrap();
+    assert_eq!(seen.vout.len(), 2);
+    assert_eq!(
+        seen.vout.iter().filter(|o| o.is_mine).count(),
+        0,
+        "no change back to the wallet"
+    );
+    let change = seen
+        .vout
+        .iter()
+        .find(|o| o.address.as_deref() == Some(change_to.as_str()))
+        .expect("change goes to the custom address");
+    let inputs: u64 = seen.inputs.iter().map(|i| i.utxo_value_sat.unwrap()).sum();
+    assert_eq!(change.value_sat, inputs - 1_000_000 - seen.fee_sat.unwrap());
+
+    // … together with subtract-fee: the recipient pays the fee, the change
+    // (inputs − the typed amount) still goes to the custom address.
+    let both = create_funded_psbt(
+        state,
+        &pay(1_000_000),
+        Some(2.0),
+        Some(PsbtComposeOptions {
+            change_address: Some(change_to.clone()),
+            subtract_fee_output: Some(0),
+            ..Default::default()
+        }),
+    )
+    .unwrap();
+    let seen = decode(WalletNetwork::Regtest, &both, Some(state)).unwrap();
+    let fee = seen.fee_sat.unwrap();
+    let inputs: u64 = seen.inputs.iter().map(|i| i.utxo_value_sat.unwrap()).sum();
+    assert_eq!(seen.vout.iter().filter(|o| o.is_mine).count(), 0);
+    let mut values: Vec<u64> = seen.vout.iter().map(|o| o.value_sat).collect();
+    values.sort_unstable();
+    let mut expected = vec![1_000_000 - fee, inputs - 1_000_000];
+    expected.sort_unstable();
+    assert_eq!(values, expected, "fee out of the recipient, change intact");
+    let change = seen
+        .vout
+        .iter()
+        .find(|o| o.address.as_deref() == Some(change_to.as_str()))
+        .unwrap();
+    assert_eq!(change.value_sat, inputs - 1_000_000);
+    // The node accepts the result.
+    let signed = wallet_process(state, &both).unwrap();
+    assert!(signed.complete);
+    let accept = rpc(
+        None,
+        "testmempoolaccept",
+        serde_json::json!([[signed.hex.clone().unwrap()]]),
+    );
+    assert_eq!(accept[0]["allowed"], true, "{accept}");
+    cases.push(parity_case("wallet-signed, final", &signed.psbt));
+
+    // --- join ----------------------------------------------------------------
+    let coins = wallet_utxos(state).unwrap();
+    let one = |i: usize| {
+        create_funded_psbt(
+            state,
+            &pay(2_000_000),
+            Some(2.0),
+            Some(PsbtComposeOptions {
+                utxos: Some(vec![format!("{}:{}", coins[i].txid, coins[i].vout)]),
+                ..Default::default()
+            }),
+        )
+        .unwrap()
+    };
+    let (a, b) = (one(0), one(1));
+    let joined = join(&[a.clone(), b.clone()]).expect("join");
+    let ours = decode(WalletNetwork::Regtest, &joined, Some(state)).unwrap();
+    let theirs = rpc(None, "joinpsbts", serde_json::json!([[a, b]]));
+    let theirs = decode(
+        WalletNetwork::Regtest,
+        theirs.as_str().unwrap(),
+        Some(state),
+    )
+    .unwrap();
+    let outpoints = |d: &phoenix_pocx_lib::btcx_wallet::psbt::PsbtDecodeDto| {
+        let mut v: Vec<String> = d
+            .vin
+            .iter()
+            .map(|i| format!("{}:{}", i.txid, i.vout))
+            .collect();
+        v.sort();
+        v
+    };
+    let outs = |d: &phoenix_pocx_lib::btcx_wallet::psbt::PsbtDecodeDto| {
+        let mut v: Vec<(String, u64)> = d
+            .vout
+            .iter()
+            .map(|o| (o.script_hex.clone(), o.value_sat))
+            .collect();
+        v.sort();
+        v
+    };
+    assert_eq!(ours.vin.len(), 2);
+    assert_eq!(
+        outpoints(&ours),
+        outpoints(&theirs),
+        "same inputs as joinpsbts"
+    );
+    assert_eq!(outs(&ours), outs(&theirs), "same outputs as joinpsbts");
+    assert_eq!(ours.fee_sat, theirs.fee_sat);
+    assert_eq!(ours.locktime, theirs.locktime);
+    assert!(
+        join(std::slice::from_ref(&a)).is_err(),
+        "one PSBT is not a join"
+    );
+    assert!(
+        join(&[a.clone(), a.clone()]).is_err(),
+        "the same input twice"
+    );
+    let signed = wallet_process(state, &joined).unwrap();
+    assert!(signed.complete, "the wallet signs both of its inputs");
+    let before = balance_of(state);
+    let txid = commit_tx(state, signed.hex.as_deref().unwrap()).expect("commit the join");
+    wait_in_mempool(&txid);
+    assert_eq!(
+        balance_of(state),
+        before - 4_000_000 - ours.fee_sat.unwrap()
+    );
+    mine_blocks(1);
+
+    // --- foreign inputs, read and finalized WITHOUT an open wallet -----------
+    let data = tempfile::tempdir().unwrap();
+    std::env::set_var("PHOENIX_DATA_DIR", data.path());
+    let closed = phoenix_pocx_lib::btcx_wallet::create_btcx_wallet_state();
+    closed
+        .update_config(|c| {
+            c.network = WalletNetwork::Regtest;
+            c.set_servers(WalletNetwork::Regtest, vec![electrum_url().to_string()]);
+        })
+        .unwrap();
+
+    // 2-of-3 multisig built from three keys of the node wallet's master key.
+    let listed = rpc(node, "listdescriptors", serde_json::json!([true]));
+    let master = listed["descriptors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|d| d["desc"].as_str())
+        .find_map(|d| {
+            let start = d.find("tprv")?;
+            Some(d[start..].split('/').next()?.to_string())
+        })
+        .expect("the node wallet's master tprv");
+    let checksummed = |desc: String| -> String {
+        let info = rpc(None, "getdescriptorinfo", serde_json::json!([desc]));
+        format!("{desc}#{}", info["checksum"].as_str().unwrap())
+    };
+    let private_multi = format!("wsh(multi(2,{master}/901,{master}/902,{master}/903))");
+    let public_multi = rpc(
+        None,
+        "getdescriptorinfo",
+        serde_json::json!([private_multi]),
+    )["descriptor"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let multi_address = rpc(None, "deriveaddresses", serde_json::json!([public_multi]))[0]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let funding = rpc(
+        node,
+        "sendtoaddress",
+        serde_json::json!([multi_address, 0.2]),
+    );
+    mine_blocks(1);
+    let funding_tx = rpc(
+        None,
+        "getrawtransaction",
+        serde_json::json!([funding, true]),
+    );
+    let vout = funding_tx["vout"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|o| o["scriptPubKey"]["address"] == multi_address.as_str())
+        .unwrap();
+    let raw = rpc(
+        None,
+        "createpsbt",
+        serde_json::json!([[{ "txid": funding, "vout": vout }], [{ miner_address(): 0.1999 }]]),
+    );
+    let unsigned = rpc(
+        None,
+        "utxoupdatepsbt",
+        serde_json::json!([raw, [public_multi]]),
+    );
+    let unsigned = unsigned.as_str().unwrap().to_string();
+    let read = decode(WalletNetwork::Regtest, &unsigned, None).unwrap();
+    assert_eq!(read.inputs[0].script_type, Some("witness_v0_scripthash"));
+    assert_eq!(
+        read.inputs[0].utxo_address.as_deref(),
+        Some(multi_address.as_str())
+    );
+    assert!(read.inputs[0].witness_script_hex.is_some());
+    let need = analyze(&unsigned).unwrap();
+    assert_eq!(need.inputs[0].required_sigs, Some(2));
+    assert_eq!(need.inputs[0].missing_sigs, Some(2));
+    assert_analysis_matches_node("multisig unsigned", &unsigned);
+    cases.push(parity_case("2-of-3 multisig, unsigned", &unsigned));
+
+    let sign_with = |key: u32, psbt: &str| -> String {
+        let desc = checksummed(format!("wpkh({master}/{key})"));
+        let out = rpc(
+            None,
+            "descriptorprocesspsbt",
+            serde_json::json!([psbt, [desc], "ALL", true, false]),
+        );
+        out["psbt"].as_str().unwrap().to_string()
+    };
+    let first = sign_with(901, &unsigned);
+    let need = analyze(&first).unwrap();
+    assert_eq!(need.inputs[0].required_sigs, Some(2));
+    assert_eq!(need.inputs[0].missing_sigs, Some(1), "1 of 2 collected");
+    assert_eq!(need.next, "signer", "one signature is not enough");
+    assert_eq!(
+        decode(WalletNetwork::Regtest, &first, None).unwrap().inputs[0]
+            .sig_pubkeys
+            .len(),
+        1
+    );
+    let half = finalize(&closed, &first).unwrap();
+    assert!(!half.complete, "nothing to finalize with one signature");
+    cases.push(parity_case("2-of-3 multisig, 1 signature", &first));
+
+    let second = sign_with(903, &unsigned);
+    let both_sigs = combine(&[first.clone(), second]).unwrap();
+    let need = analyze(&both_sigs).unwrap();
+    assert_eq!(need.inputs[0].missing_sigs, Some(0));
+    assert_eq!(need.next, "finalizer");
+    assert_analysis_matches_node("multisig 2 signatures", &both_sigs);
+    cases.push(parity_case("2-of-3 multisig, 2 signatures", &both_sigs));
+    let done = finalize(&closed, &both_sigs).expect("finalize without a wallet");
+    assert!(done.complete, "threshold reached → final");
+    let node_done = rpc(None, "finalizepsbt", serde_json::json!([both_sigs]));
+    assert_eq!(
+        done.hex.as_deref(),
+        node_done["hex"].as_str(),
+        "same transaction as the node"
+    );
+    let accept = rpc(
+        None,
+        "testmempoolaccept",
+        serde_json::json!([[done.hex.unwrap()]]),
+    );
+    assert_eq!(accept[0]["allowed"], true, "{accept}");
+
+    // Legacy P2PKH and nested segwit coins of the node wallet.
+    for (kind, script_type) in [("legacy", "pubkeyhash"), ("p2sh-segwit", "scripthash")] {
+        let address = rpc(node, "getnewaddress", serde_json::json!(["", kind]));
+        let address = address.as_str().unwrap().to_string();
+        let funding = rpc(node, "sendtoaddress", serde_json::json!([address, 0.3]));
+        mine_blocks(1);
+        let funding_tx = rpc(
+            None,
+            "getrawtransaction",
+            serde_json::json!([funding, true]),
+        );
+        let vout = funding_tx["vout"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|o| o["scriptPubKey"]["address"] == address.as_str())
+            .unwrap();
+        let raw = rpc(
+            None,
+            "createpsbt",
+            serde_json::json!([[{ "txid": funding, "vout": vout }], [{ miner_address(): 0.2999 }]]),
+        );
+        // The node wallet as UPDATER (sign = false): UTXO, scripts, key paths.
+        let updated = rpc(node, "walletprocesspsbt", serde_json::json!([raw, false]));
+        let updated = updated["psbt"].as_str().unwrap().to_string();
+        let read = decode(WalletNetwork::Regtest, &updated, None).unwrap();
+        assert_eq!(read.inputs[0].script_type, Some(script_type), "{kind}");
+        assert_eq!(
+            read.inputs[0].utxo_address.as_deref(),
+            Some(address.as_str())
+        );
+        assert_eq!(read.inputs[0].utxo_value_sat, Some(30_000_000));
+        assert_eq!(read.fee_sat, Some(10_000));
+        let need = analyze(&updated).unwrap();
+        assert_eq!(need.inputs[0].required_sigs, Some(1), "{kind}");
+        assert_analysis_matches_node(kind, &updated);
+        cases.push(parity_case(&format!("{kind} input, unsigned"), &updated));
+
+        // The node signs without finalizing; the wallet side finalizes.
+        let signed = rpc(
+            node,
+            "walletprocesspsbt",
+            serde_json::json!([updated, true, "ALL", true, false]),
+        );
+        let signed = signed["psbt"].as_str().unwrap().to_string();
+        assert_eq!(analyze(&signed).unwrap().next, "finalizer", "{kind}");
+        cases.push(parity_case(&format!("{kind} input, signed"), &signed));
+        let done = finalize(&closed, &signed).unwrap();
+        assert!(done.complete, "{kind}: finalized without a wallet");
+        let node_done = rpc(None, "finalizepsbt", serde_json::json!([signed]));
+        assert_eq!(done.hex.as_deref(), node_done["hex"].as_str(), "{kind}");
+    }
+
+    // Regenerate the frontend's parity fixtures on request.
+    if std::env::var_os("BTCX_WRITE_PSBT_FIXTURES").is_some() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../src/app/features/psbt/testing/psbt-parity.fixtures.json");
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, serde_json::to_string_pretty(&cases).unwrap() + "\n").unwrap();
+        println!("wrote {} parity cases to {}", cases.len(), path.display());
+    }
+
+    closed.close_runtime();
+    state.close_runtime();
+    restore_node_clock();
+    std::env::remove_var("PACT_DISABLE_KEYRING");
+    println!("mirror PSBT parity: OK");
+}

@@ -6,9 +6,10 @@
 //! (compose → sign → finalize → broadcast, import → sign, combine
 //! half-signed copies) over `bitcoin::Psbt` + the BDK wallet.
 //!
-//! Deliberately NOT reproduced: finalizing FOREIGN non-final inputs (needs
-//! a miniscript satisfier — the wallet finalizes its own inputs and passes
-//! through inputs that are already final), `joinpsbts`, and
+//! Finalizing is wallet-independent, like the node's `finalizepsbt`: the
+//! open wallet finalizes what it owns, and miniscript's PSBT finalizer
+//! completes every other input that carries enough signatures (foreign
+//! single-sig, k-of-n multisig). Deliberately NOT reproduced:
 //! `testmempoolaccept` (no Electrum equivalent; the broadcast fan-over is
 //! the mempool test).
 //!
@@ -17,6 +18,7 @@
 
 use std::str::FromStr;
 
+use bdk_wallet::miniscript::psbt::PsbtExt;
 use bdk_wallet::{SignOptions, TxOrdering};
 use bitcoin::{Amount, Psbt, ScriptBuf, Sequence};
 use serde::{Deserialize, Serialize};
@@ -102,8 +104,26 @@ pub struct PsbtInputDto {
     /// Address of the spent output, when renderable.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub utxo_address: Option<String>,
+    /// scriptPubKey of the spent output (hex), when the PSBT carries it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub utxo_script_hex: Option<String>,
+    /// Script class of the spent output, in the node's `decodepsbt` naming
+    /// (`witness_v0_keyhash`, `witness_v0_scripthash`, `witness_v1_taproot`,
+    /// `pubkeyhash`, `scripthash`, …).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub script_type: Option<&'static str>,
+    /// P2SH redeem script (hex), when present.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub redeem_script_hex: Option<String>,
+    /// P2WSH witness script (hex), when present.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub witness_script_hex: Option<String>,
     /// Number of partial signatures present.
     pub partial_sigs: u32,
+    /// Public keys (hex) that have a partial signature on this input.
+    pub sig_pubkeys: Vec<String>,
+    /// A taproot key-path signature is present.
+    pub taproot_key_sig: bool,
     /// Final script witness / scriptSig present — nothing left to sign.
     pub is_final: bool,
 }
@@ -123,6 +143,169 @@ pub struct PsbtDecodeDto {
     pub fee_sat: Option<u64>,
     /// Every input final — ready to extract.
     pub complete: bool,
+}
+
+/// Script class of a scriptPubKey in the node's `decodepsbt` naming.
+pub fn script_type(spk: &ScriptBuf) -> &'static str {
+    if spk.is_p2wpkh() {
+        "witness_v0_keyhash"
+    } else if spk.is_p2wsh() {
+        "witness_v0_scripthash"
+    } else if spk.is_p2tr() {
+        "witness_v1_taproot"
+    } else if spk.is_p2pkh() {
+        "pubkeyhash"
+    } else if spk.is_p2sh() {
+        "scripthash"
+    } else if spk.is_p2pk() {
+        "pubkey"
+    } else if spk.is_op_return() {
+        "nulldata"
+    } else if parse_multisig(spk).is_some() {
+        "multisig"
+    } else if spk.is_witness_program() {
+        "witness_unknown"
+    } else {
+        "nonstandard"
+    }
+}
+
+/// `OP_k <pubkey>… OP_n OP_CHECKMULTISIG` → (k, the pubkeys in script order).
+pub fn parse_multisig(script: &bitcoin::Script) -> Option<(usize, Vec<Vec<u8>>)> {
+    use bitcoin::blockdata::opcodes::all::OP_CHECKMULTISIG;
+    use bitcoin::blockdata::script::Instruction;
+    let small_int = |op: bitcoin::Opcode| -> Option<usize> {
+        let v = op.to_u8();
+        (0x51..=0x60).contains(&v).then(|| (v - 0x50) as usize)
+    };
+    let ins: Vec<Instruction> = script.instructions().collect::<Result<_, _>>().ok()?;
+    if ins.len() < 4 {
+        return None;
+    }
+    let Instruction::Op(first) = ins[0] else {
+        return None;
+    };
+    let Instruction::Op(count) = ins[ins.len() - 2] else {
+        return None;
+    };
+    if ins[ins.len() - 1] != Instruction::Op(OP_CHECKMULTISIG) {
+        return None;
+    }
+    let (k, n) = (small_int(first)?, small_int(count)?);
+    let mut keys = Vec::with_capacity(n);
+    for item in &ins[1..ins.len() - 2] {
+        let Instruction::PushBytes(bytes) = item else {
+            return None;
+        };
+        if bytes.len() != 33 && bytes.len() != 65 {
+            return None;
+        }
+        keys.push(bytes.as_bytes().to_vec());
+    }
+    (keys.len() == n && k >= 1 && k <= n).then_some((k, keys))
+}
+
+/// What a non-final input still needs from signers, read from the PSBT
+/// alone (the node derives the same with a dummy signer in `analyzepsbt`).
+struct SigningNeed {
+    /// Signatures the script requires.
+    required: usize,
+    /// Of those, how many the PSBT already carries.
+    have: usize,
+    /// Extra weight units of the finished input: (scriptSig bytes, witness WU).
+    script_sig_len: usize,
+    witness_wu: usize,
+}
+
+/// The signing requirement of input `index`; `None` when the PSBT does not
+/// carry enough to tell (no UTXO, a missing redeem/witness script, or a
+/// script that is neither single-key nor plain multisig).
+fn signing_need(psbt: &Psbt, index: usize) -> Option<SigningNeed> {
+    const SIG: usize = 72; // DER signature + sighash byte, upper bound
+    let input = &psbt.inputs[index];
+    let spk = input_utxo(psbt, index)?.script_pubkey;
+    let sigs = input.partial_sigs.len();
+    let multisig = |script: &bitcoin::Script| -> Option<(usize, usize, usize)> {
+        let (k, keys) = parse_multisig(script)?;
+        let have = input
+            .partial_sigs
+            .keys()
+            .filter(|pk| keys.iter().any(|k| k[..] == pk.to_bytes()[..]))
+            .count()
+            .min(k);
+        Some((k, have, script.len()))
+    };
+    // Bytes of a script pushed as one item (length prefix + script).
+    let push_len = |len: usize| -> usize {
+        len + match len {
+            0..=75 => 1,
+            76..=255 => 2,
+            _ => 3,
+        }
+    };
+    let wsh_witness = |k: usize, script_len: usize| -> usize {
+        // item count + OP_0 dummy + k signatures + the script
+        1 + 1 + k * (1 + SIG) + bitcoin::VarInt(script_len as u64).size() + script_len
+    };
+    let single = |script_sig_len, witness_wu| SigningNeed {
+        required: 1,
+        have: sigs.min(1),
+        script_sig_len,
+        witness_wu,
+    };
+    if spk.is_p2wpkh() {
+        Some(single(0, 108))
+    } else if spk.is_p2tr() {
+        Some(SigningNeed {
+            required: 1,
+            have: usize::from(input.tap_key_sig.is_some()),
+            script_sig_len: 0,
+            witness_wu: 66,
+        })
+    } else if spk.is_p2pkh() {
+        Some(single(1 + SIG + 1 + 33, 0))
+    } else if spk.is_p2pk() {
+        Some(single(1 + SIG, 0))
+    } else if spk.is_p2wsh() {
+        let script = input.witness_script.as_ref()?;
+        let (k, have, len) = multisig(script)?;
+        Some(SigningNeed {
+            required: k,
+            have,
+            script_sig_len: 0,
+            witness_wu: wsh_witness(k, len),
+        })
+    } else if spk.is_p2sh() {
+        let redeem = input.redeem_script.as_ref()?;
+        if redeem.is_p2wpkh() {
+            Some(single(push_len(redeem.len()), 108))
+        } else if redeem.is_p2wsh() {
+            let script = input.witness_script.as_ref()?;
+            let (k, have, len) = multisig(script)?;
+            Some(SigningNeed {
+                required: k,
+                have,
+                script_sig_len: push_len(redeem.len()),
+                witness_wu: wsh_witness(k, len),
+            })
+        } else {
+            let (k, have, len) = multisig(redeem)?;
+            Some(SigningNeed {
+                required: k,
+                have,
+                script_sig_len: 1 + k * (1 + SIG) + push_len(len),
+                witness_wu: 0,
+            })
+        }
+    } else {
+        let (k, have, _) = multisig(&spk)?;
+        Some(SigningNeed {
+            required: k,
+            have,
+            script_sig_len: 1 + k * (1 + SIG),
+            witness_wu: 0,
+        })
+    }
 }
 
 /// Whether one PSBT input is final (finalized witness or scriptSig).
@@ -211,7 +394,17 @@ pub fn decode(
                 utxo_address: utxo
                     .as_ref()
                     .and_then(|u| spk_to_address(network, &u.script_pubkey)),
+                utxo_script_hex: utxo.as_ref().map(|u| u.script_pubkey.to_hex_string()),
+                script_type: utxo.as_ref().map(|u| script_type(&u.script_pubkey)),
+                redeem_script_hex: input.redeem_script.as_ref().map(|s| s.to_hex_string()),
+                witness_script_hex: input.witness_script.as_ref().map(|s| s.to_hex_string()),
                 partial_sigs: input.partial_sigs.len() as u32,
+                sig_pubkeys: input
+                    .partial_sigs
+                    .keys()
+                    .map(|pk| hex_encode(&pk.to_bytes()))
+                    .collect(),
+                taproot_key_sig: input.tap_key_sig.is_some(),
                 is_final: input_is_final(input),
             }
         })
@@ -241,7 +434,15 @@ pub struct PsbtAnalyzeInputDto {
     pub index: u32,
     pub has_utxo: bool,
     pub is_final: bool,
-    /// What this input needs next: `signer` | `finalizer` | `extractor`.
+    /// Signatures the input's script requires (1 single-sig, k of a k-of-n
+    /// multisig); absent when the PSBT does not carry enough to tell.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub required_sigs: Option<u32>,
+    /// Signatures still missing towards `required_sigs`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub missing_sigs: Option<u32>,
+    /// What this input needs next:
+    /// `updater` | `signer` | `finalizer` | `extractor`.
     pub next: &'static str,
 }
 
@@ -273,19 +474,24 @@ pub fn analyze(psbt_base64: &str) -> Result<PsbtAnalyzeDto, String> {
         .map(|(index, input)| {
             let is_final = input_is_final(input);
             let has_utxo = input_utxo(&psbt, index).is_some();
-            let next = if is_final {
-                "extractor"
-            } else if !input.partial_sigs.is_empty() {
-                // Has signatures but is not final — likely just needs the
-                // finalizer (multisig thresholds can still need more).
-                "finalizer"
+            let need = if is_final {
+                None
             } else {
-                "signer"
+                signing_need(&psbt, index)
+            };
+            let next = match (&need, is_final) {
+                (_, true) => "extractor",
+                (Some(n), _) if n.have >= n.required => "finalizer",
+                (Some(_), _) => "signer",
+                // Requirement unknown: the UTXO or its script is missing.
+                (None, _) => "updater",
             };
             PsbtAnalyzeInputDto {
                 index: index as u32,
                 has_utxo,
                 is_final,
+                required_sigs: need.as_ref().map(|n| n.required as u32),
+                missing_sigs: need.as_ref().map(|n| (n.required - n.have) as u32),
                 next,
             }
         })
@@ -295,7 +501,7 @@ pub fn analyze(psbt_base64: &str) -> Result<PsbtAnalyzeDto, String> {
         "updater"
     } else if inputs.iter().all(|i| i.is_final) {
         "extractor"
-    } else if inputs.iter().any(|i| !i.has_utxo) {
+    } else if inputs.iter().any(|i| i.next == "updater") {
         "updater"
     } else if inputs.iter().any(|i| i.next == "signer") {
         "signer"
@@ -304,39 +510,45 @@ pub fn analyze(psbt_base64: &str) -> Result<PsbtAnalyzeDto, String> {
     };
 
     let fee_sat = psbt.fee().ok().map(|f| f.to_sat());
-    // Extractable → exact vsize. Otherwise ESTIMATE it: unsigned weight plus
-    // the standard satisfaction weight of every still-open input (P2WPKH
-    // ~108 WU, P2TR key-path ~66 WU) — so the review shows a fee rate
-    // before signing, not just after finalize.
+    // Extractable → exact vsize. Otherwise ESTIMATE it like the node does:
+    // unsigned weight plus the satisfaction weight of every still-open
+    // input at its script's maximum signature size — so the review shows a
+    // fee rate before signing, not just after finalize.
     let estimated_vsize = if next == "extractor" {
         psbt.clone().extract_tx().ok().map(|tx| tx.vsize() as u64)
     } else {
         let tx = &psbt.unsigned_tx;
-        let mut wu = tx.weight().to_wu();
+        let mut wu = tx.weight().to_wu() as usize;
         let mut known = !tx.input.is_empty();
-        let mut any_witness = false;
+        let mut witness_inputs = 0usize;
+        let varint = |len: usize| bitcoin::VarInt(len as u64).size();
         for (i, inp) in psbt.inputs.iter().enumerate() {
-            if let Some(w) = &inp.final_script_witness {
-                any_witness = true;
-                wu += w.size() as u64;
+            let (script_sig_len, witness_wu) = if input_is_final(inp) {
+                (
+                    inp.final_script_sig.as_ref().map_or(0, |s| s.len()),
+                    inp.final_script_witness.as_ref().map_or(0, |w| w.size()),
+                )
             } else {
-                match input_utxo(&psbt, i).map(|u| u.script_pubkey.clone()) {
-                    Some(spk) if spk.is_p2wpkh() => {
-                        any_witness = true;
-                        wu += 108;
+                match signing_need(&psbt, i) {
+                    Some(need) => (need.script_sig_len, need.witness_wu),
+                    None => {
+                        known = false;
+                        (0, 0)
                     }
-                    Some(spk) if spk.is_p2tr() => {
-                        any_witness = true;
-                        wu += 66;
-                    }
-                    _ => known = false,
                 }
+            };
+            // The unsigned tx already counts an empty scriptSig (1 byte).
+            wu += 4 * (script_sig_len + varint(script_sig_len) - 1);
+            if witness_wu > 0 {
+                witness_inputs += 1;
+                wu += witness_wu;
             }
         }
-        if any_witness {
-            wu += 2; // segwit marker + flag
+        if witness_inputs > 0 {
+            // segwit marker + flag, and an empty stack for non-witness inputs
+            wu += 2 + (tx.input.len() - witness_inputs);
         }
-        known.then(|| wu.div_ceil(4))
+        known.then(|| wu.div_ceil(4) as u64)
     };
     let estimated_fee_rate_sat_vb = match (fee_sat, estimated_vsize) {
         (Some(fee), Some(vsize)) if vsize > 0 => Some(fee as f64 / vsize as f64),
@@ -393,15 +605,19 @@ pub fn wallet_process(
     Ok(process_result(psbt))
 }
 
-/// Finalize a PSBT (client-side `finalizepsbt`): bdk finalizes the inputs
-/// it can (wallet-owned, fully signed); already-final inputs stay final.
-/// When everything is final the raw transaction hex is included.
+/// Finalize a PSBT (client-side `finalizepsbt`). Like the node's, it needs
+/// no wallet: the open wallet (if any) finalizes the inputs it owns, then
+/// every remaining input that carries enough signatures is finalized from
+/// the PSBT alone (foreign single-sig, k-of-n multisig). Inputs that still
+/// lack signatures stay as they are. When everything is final the raw
+/// transaction hex is included.
 pub fn finalize(
     state: &SharedBtcxWalletState,
     psbt_base64: &str,
 ) -> Result<PsbtProcessDto, String> {
     let mut psbt = parse_psbt(psbt_base64)?;
-    state.with_entry(|entry| {
+    // A closed wallet is not an error here — finalizing is not signing.
+    let _ = state.with_entry(|entry| {
         let options = SignOptions {
             trust_witness_utxo: true,
             ..Default::default()
@@ -411,8 +627,21 @@ pub fn finalize(
             .finalize_psbt(&mut psbt, options)
             .map(|_| ())
             .map_err(|e| format!("finalizing: {e}"))
-    })?;
+    });
+    finalize_remaining(&mut psbt);
     Ok(process_result(psbt))
+}
+
+/// Finalize every non-final input miniscript can satisfy from the PSBT's
+/// own signatures and scripts; inputs it cannot satisfy are left untouched.
+fn finalize_remaining(psbt: &mut Psbt) {
+    let secp = bitcoin::secp256k1::Secp256k1::verification_only();
+    for index in 0..psbt.inputs.len() {
+        if input_is_final(&psbt.inputs[index]) {
+            continue;
+        }
+        let _ = psbt.finalize_inp_mut(&secp, index);
+    }
 }
 
 fn process_result(psbt: Psbt) -> PsbtProcessDto {
@@ -448,6 +677,73 @@ pub fn combine(psbts: &[String]) -> Result<String, String> {
     Ok(combined.to_string())
 }
 
+/// Join several DISTINCT PSBTs into one transaction (client-side
+/// `joinpsbts`): all inputs and outputs of all of them, shuffled, with
+/// their PSBT metadata. Like the node's: at least two PSBTs, no input may
+/// appear twice, the result takes the highest version and the lowest
+/// locktime.
+pub fn join(psbts: &[String]) -> Result<String, String> {
+    use bitcoin::secp256k1::rand::seq::SliceRandom;
+    if psbts.len() < 2 {
+        return Err("At least two PSBTs are required to join PSBTs.".to_string());
+    }
+    let parsed: Vec<Psbt> = psbts
+        .iter()
+        .map(|p| parse_psbt(p))
+        .collect::<Result<_, _>>()?;
+    let version = parsed
+        .iter()
+        .map(|p| p.unsigned_tx.version)
+        .max_by_key(|v| v.0)
+        .expect("at least two");
+    let lock_time = parsed
+        .iter()
+        .map(|p| p.unsigned_tx.lock_time)
+        .min_by_key(|l| l.to_consensus_u32())
+        .expect("at least two");
+
+    let mut seen = std::collections::HashSet::new();
+    let mut ins = Vec::new();
+    let mut outs = Vec::new();
+    let mut xpub = std::collections::BTreeMap::new();
+    let mut proprietary = std::collections::BTreeMap::new();
+    let mut unknown = std::collections::BTreeMap::new();
+    for psbt in parsed {
+        for (txin, meta) in psbt.unsigned_tx.input.into_iter().zip(psbt.inputs) {
+            if !seen.insert(txin.previous_output) {
+                return Err(format!(
+                    "Input {}:{} exists in multiple PSBTs",
+                    txin.previous_output.txid, txin.previous_output.vout
+                ));
+            }
+            ins.push((txin, meta));
+        }
+        outs.extend(psbt.unsigned_tx.output.into_iter().zip(psbt.outputs));
+        xpub.extend(psbt.xpub);
+        proprietary.extend(psbt.proprietary);
+        unknown.extend(psbt.unknown);
+    }
+    let mut rng = bitcoin::secp256k1::rand::thread_rng();
+    ins.shuffle(&mut rng);
+    outs.shuffle(&mut rng);
+
+    let (tx_in, in_meta): (Vec<_>, Vec<_>) = ins.into_iter().unzip();
+    let (tx_out, out_meta): (Vec<_>, Vec<_>) = outs.into_iter().unzip();
+    let mut joined = Psbt::from_unsigned_tx(bitcoin::Transaction {
+        version,
+        lock_time,
+        input: tx_in,
+        output: tx_out,
+    })
+    .map_err(|e| format!("Joining PSBTs: {e}"))?;
+    joined.inputs = in_meta;
+    joined.outputs = out_meta;
+    joined.xpub = xpub;
+    joined.proprietary = proprietary;
+    joined.unknown = unknown;
+    Ok(joined.to_string())
+}
+
 // ============================================================================
 // Compose (walletcreatefundedpsbt) & UTXOs
 // ============================================================================
@@ -461,9 +757,7 @@ pub struct PsbtRecipient {
 }
 
 /// Advanced compose options (all optional) — the client-side counterparts
-/// of Core's `walletcreatefundedpsbt` options the Builder exposes. Custom
-/// change is deliberately absent: bdk derives change from the internal
-/// keychain and has no custom-change hook (issue #209).
+/// of Core's `walletcreatefundedpsbt` options the Builder exposes.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PsbtComposeOptions {
@@ -480,6 +774,13 @@ pub struct PsbtComposeOptions {
     /// adding it on top — Core's `subtractFeeFromOutputs`.
     #[serde(default)]
     pub subtract_fee_output: Option<usize>,
+    /// Signal BIP-125 replaceability (Core's `replaceable`). Default true.
+    #[serde(default)]
+    pub replaceable: Option<bool>,
+    /// Send the change to this address instead of the wallet's own change
+    /// chain (Core's `changeAddress`).
+    #[serde(default)]
+    pub change_address: Option<String>,
 }
 
 /// Compose a funded, UNSIGNED PSBT paying `outputs` (client-side
@@ -530,6 +831,17 @@ pub fn create_funded_psbt(
         .map(bitcoin::absolute::LockTime::from_consensus);
     let backend = state.backend()?;
     let params = state.get_config().network.params();
+    let change = options
+        .change_address
+        .as_deref()
+        .map(str::trim)
+        .filter(|a| !a.is_empty())
+        .map(|a| {
+            params
+                .parse_address(a)
+                .map_err(|e| format!("change address {a}: {e:#}"))
+        })
+        .transpose()?;
     let fee = match fee_rate_sat_vb {
         Some(rate) => SendFee::RatePerKvb((rate * 1000.0).round().max(0.0) as u64),
         None => SendFee::Target(6),
@@ -552,9 +864,17 @@ pub fn create_funded_psbt(
         .collect::<Result<_, _>>()?;
 
     state.ensure_first_sync()?;
+    if let (Some(change), Some(_)) = (&change, options.subtract_fee_output) {
+        // The subtract-fee passes tell change from recipients by script.
+        if spks.iter().any(|(spk, _)| spk == change) {
+            return Err("The change address is also a recipient".to_string());
+        }
+    }
     let cfg = TxShape {
         push_data,
         locktime,
+        replaceable: options.replaceable.unwrap_or(true),
+        change,
     };
     let psbt = state.with_entry(|entry| {
         let psbt = match options.subtract_fee_output {
@@ -594,6 +914,10 @@ pub fn create_funded_psbt(
 struct TxShape {
     push_data: Option<bitcoin::script::PushBytesBuf>,
     locktime: Option<bitcoin::absolute::LockTime>,
+    /// Signal BIP-125 replaceability on every input.
+    replaceable: bool,
+    /// Custom change script; `None` = the wallet's own change chain.
+    change: Option<ScriptBuf>,
 }
 
 /// How a build pass pays for itself.
@@ -603,10 +927,10 @@ enum FeePolicy {
     Absolute(Amount),
 }
 
-/// One bdk build: RBF-signalling, shuffled, with the shared shape applied.
-/// `inputs` pins the coin set (no further selection); `drain` sends the
-/// remainder after `recipients` and the fee to that script instead of
-/// creating change.
+/// One bdk build: shuffled, with the shared shape applied. `inputs` pins
+/// the coin set (no further selection); `drain` sends the remainder after
+/// `recipients` and the fee to that script instead of creating change (the
+/// shape's custom change script is the default drain).
 fn build_tx(
     entry: &mut WalletEntry,
     cfg: &TxShape,
@@ -618,9 +942,13 @@ fn build_tx(
     let mut builder = entry.wallet.build_tx();
     builder
         .ordering(TxOrdering::Shuffle)
-        // 0xFFFFFFFD: signals RBF AND (being < 0xFFFFFFFE) leaves an
-        // absolute locktime enforceable despite the constant's name.
-        .set_exact_sequence(Sequence::ENABLE_RBF_NO_LOCKTIME);
+        // 0xFFFFFFFD signals RBF, 0xFFFFFFFE does not; both (being below
+        // 0xFFFFFFFF) leave an absolute locktime enforceable.
+        .set_exact_sequence(if cfg.replaceable {
+            Sequence::ENABLE_RBF_NO_LOCKTIME
+        } else {
+            Sequence::ENABLE_LOCKTIME_NO_RBF
+        });
     match fee {
         FeePolicy::Rate(rate) => builder.fee_rate(rate),
         FeePolicy::Absolute(amount) => builder.fee_absolute(amount),
@@ -640,7 +968,9 @@ fn build_tx(
     for (spk, amount) in recipients {
         builder.add_recipient(spk.clone(), *amount);
     }
-    if let Some(spk) = drain {
+    // bdk's drain script IS its change script: with recipients present it
+    // only replaces where the excess goes.
+    if let Some(spk) = drain.or_else(|| cfg.change.clone()) {
         builder.drain_to(spk);
     }
     builder
@@ -792,6 +1122,10 @@ pub fn commit_tx(state: &SharedBtcxWalletState, tx_hex: &str) -> Result<String, 
     Ok(txid)
 }
 
+fn hex_encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
 fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     if !s.len().is_multiple_of(2) {
         return Err("odd-length hex".to_string());
@@ -865,6 +1199,42 @@ mod tests {
     fn combine_rejects_empty_and_bad_input() {
         assert!(combine(&[]).is_err());
         assert!(combine(&["not-a-psbt".to_string()]).is_err());
+    }
+
+    #[test]
+    fn join_needs_two_psbts() {
+        assert!(join(&[]).is_err());
+        assert!(join(&["not-a-psbt".to_string(), "x".to_string()]).is_err());
+    }
+
+    #[test]
+    fn multisig_scripts_parse_to_threshold_and_keys() {
+        let key = |b: u8| {
+            let mut k = vec![0x02];
+            k.extend([b; 32]);
+            k
+        };
+        let script = |k: u8, keys: &[Vec<u8>]| {
+            let mut s = vec![0x50 + k];
+            for key in keys {
+                s.push(key.len() as u8);
+                s.extend(key);
+            }
+            s.push(0x50 + keys.len() as u8);
+            s.push(0xae);
+            ScriptBuf::from_bytes(s)
+        };
+        let keys = [key(1), key(2), key(3)];
+        let (k, parsed) = parse_multisig(&script(2, &keys)).expect("2-of-3");
+        assert_eq!(k, 2);
+        assert_eq!(parsed, keys.to_vec());
+        assert_eq!(script_type(&script(2, &keys)), "multisig");
+        // k > n, and non-multisig scripts, are not multisig.
+        assert!(parse_multisig(&script(3, &keys[..2])).is_none());
+        use bitcoin::hashes::Hash;
+        let wpkh = ScriptBuf::new_p2wpkh(&bitcoin::WPubkeyHash::from_byte_array([7u8; 20]));
+        assert!(parse_multisig(&wpkh).is_none());
+        assert_eq!(script_type(&wpkh), "witness_v0_keyhash");
     }
 
     #[test]

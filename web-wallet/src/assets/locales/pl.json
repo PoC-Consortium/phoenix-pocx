@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "zsynchronizowano {seconds} s temu",
   "wallet_name_invalid_local": "Użyj 1–32 liter, cyfr, „-” lub „_”",
   "wallet_name_hint_local": "Tylko litery, cyfry, „-” i „_”",
-  "psbt_join_unavailable_remote": "Łączenie nie jest dostępne w trybie zdalnym",
   "feature_unavailable_remote": "Ta funkcja nie jest dostępna w trybie zdalnym (Electrum)",
   "setup_solo_not_available_remote": "Kopanie solo wymaga lokalnego węzła — niedostępne w trybie zdalnym (Electrum)",
   "move_up": "Przenieś w górę",

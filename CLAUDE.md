@@ -309,8 +309,14 @@ Located in `src-tauri/src/btcx_wallet/`, built on the shared btcx crates
   build/sign/broadcast via BDK (`TxOrdering::Untouched`, plot-address UTXO
   as ownership proof) and `get_assignment` state derived from Electrum
   script history (delays: 30/720 blocks main+test, 4/8 regtest).
-- **psbt.rs** — client-side decode/analyze/sign/finalize/combine +
-  `walletcreatefundedpsbt` + `btcx_wallet_utxos`.
+- **psbt.rs** — client-side decode/analyze/sign/finalize/combine/join +
+  `walletcreatefundedpsbt` (same options as the Core path: coin control,
+  OP_RETURN, locktime, RBF, subtract-fee, custom change) +
+  `btcx_wallet_utxos`. Finalize is wallet-independent (miniscript finalizes
+  foreign single-sig and k-of-n multisig inputs). The Transaction Builder
+  VIEW is derived by one TS code path for both backends
+  (`PsbtService.assemble` + `psbt-signing.ts`); `psbt-parity.spec.ts` holds
+  real PSBTs as both backends decoded them and asserts the same view.
 - **commands.rs** — all `btcx_wallet_*`/`btcx_psbt_*`/`btcx_electrum_*`
   Tauri commands (wallet registry: list/select/close/delete; health/probe/
   chain-info for the remote-mode UI; `btcx_wallet_first_address` = external

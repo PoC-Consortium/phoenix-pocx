@@ -1199,7 +1199,6 @@
   "electrum_synced_ago": "sinchronizuota prieš {seconds} s",
   "wallet_name_invalid_local": "Naudokite 1–32 raides, skaitmenis, „-“ arba „_“",
   "wallet_name_hint_local": "Tik raidės, skaitmenys, „-“ ir „_“",
-  "psbt_join_unavailable_remote": "Sujungimas negalimas nuotoliniu režimu",
   "feature_unavailable_remote": "Ši funkcija negalima nuotoliniu (Electrum) režimu",
   "setup_solo_not_available_remote": "Solo kasybai reikia vietinio mazgo — negalima nuotoliniu (Electrum) režimu",
   "move_up": "Perkelti aukštyn",
