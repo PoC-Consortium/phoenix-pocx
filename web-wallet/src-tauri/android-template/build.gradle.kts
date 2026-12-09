@@ -1,5 +1,6 @@
 import java.util.Properties
 import java.io.FileInputStream
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // Load signing properties - REQUIRED for release builds
 val keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -11,6 +12,10 @@ if (keystorePropertiesFile.exists()) {
     throw GradleException("Missing keystore.properties - release signing is required. See: https://v2.tauri.app/distribute/sign/android/")
 }
 
+// Kept in step with the app template of the Tauri CLI in package.json
+// (tauri-cli templates/mobile/android/app/build.gradle.kts): when the CLI is
+// updated, diff against it. Ours adds release signing and the per-flavor
+// identity; targetSdk is raised deliberately, not with the CLI.
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -36,7 +41,7 @@ val phxVersionName: String = System.getenv("PHX_VERSION_NAME") ?: "1.0"
 val phxVersionCode: Int = (System.getenv("PHX_VERSION_CODE") ?: "1").toInt()
 
 android {
-    compileSdk = 35
+    compileSdk = 36
     // Fixed — matches the tauri.conf.json identifier where Tauri's generated
     // Kotlin + BuildConfig live. Per-flavor identity is applicationId only.
     namespace = "org.pocx.phoenix"
@@ -73,19 +78,29 @@ android {
         }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
-            isMinifyEnabled = true
+            optimization {
+                enable = true
+            }
             proguardFiles(
-                *fileTree(".") { include("**/*.pro") }
-                    .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
-                    .toList().toTypedArray()
+                *fileTree(".") {
+                    include("**/*.pro")
+                    exclude("build/**")
+                }.files.toTypedArray()
             )
         }
     }
-    kotlinOptions {
-        jvmTarget = "1.8"
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
     }
     buildFeatures {
         buildConfig = true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_1_8
     }
 }
 
@@ -94,12 +109,14 @@ rust {
 }
 
 dependencies {
-    implementation("androidx.webkit:webkit:1.12.1")
-    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.appcompat:appcompat:1.7.1")
+    implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
 
-apply(from = "tauri.build.gradle.kts")
+apply(from = file("tauri.build.gradle.kts"))
