@@ -1,3 +1,32 @@
+# Phoenix Wallet 2.5.0
+
+The parity release: nodeless (Electrum) mode and local-node (Core) mode now show and do the same things in the Transaction Builder, on restore and on the forging-assignment page — on a renewed wallet engine and with authenticated Electrum connections.
+
+## Heads-up before you update
+
+- **Electrum servers are now authenticated.** `ssl://` servers are checked against public certificate authorities; a self-signed server is remembered on first contact, and the connection is refused if its certificate later changes. Until now any certificate was accepted. A self-signed server must present a certificate that is valid for its hostname and dates — servers with an outdated (X.509 v1) or mismatched certificate stop connecting. If a server you trust changed its certificate on purpose, use the new **reset certificate** button next to its test result in the server list. The default server is not affected.
+
+## Added
+
+- **Transaction Builder, nodeless mode:** join PSBTs, custom change address, and the replace-by-fee switch — the three options that were Core-only.
+- **Finalize without the wallet:** a fully signed PSBT (single-sig or k-of-n multisig) can be finalized and broadcast in nodeless mode even when its inputs are not from the open wallet.
+- **Forging assignments follow transitions:** while an assignment or revocation is in progress the page refreshes with every new block. A node that reports a still-unconfirmed assignment is shown as pending (needs a node release that provides it; older nodes behave as before).
+
+## Fixed
+
+- **Multisig signature count (Core mode):** a 2-of-3 input with one signature was shown as "1 of 3"; it now reads "1 of 2", the same as in nodeless mode.
+- **Transaction Builder views match across modes:** per-input status, script type, missing signatures, fee, size and change are derived by one code path for both backends. Size estimates for legacy, nested-segwit and multisig inputs in nodeless mode are now correct.
+- **Locktime 0 means 0** in the builder on both backends; broadcasting a transaction that is already known says so instead of showing a raw error.
+- **Restore on testnet/regtest:** wallets are restored on coin type 1 only, with coin type 0 as the legacy branch on every network in both modes; the restore report no longer lists a branch twice.
+- **Sync progress with Core v31:** the header-sync target no longer depends on a field newer nodes stopped reporting.
+- **Electrum replies are checked:** a transaction returned by a server must match the id that was asked for.
+
+## Maintenance
+
+- Wallet engine moved to BDK 3 (wallet files from earlier versions open unchanged), the OS keystore library to its current major (stored keys stay readable on Windows and macOS), and the seed-encryption libraries were updated (existing seed files stay readable).
+- New regtest integration suites exercise both backends against a real node and Electrum server on every change.
+- Dependency refresh within current majors.
+
 # Phoenix Wallet 2.4.1
 
 A safety patch for sending. Everyone using nodeless (Electrum) mode should update before their next send.
