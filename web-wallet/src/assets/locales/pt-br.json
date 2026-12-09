@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "O primeiro servidor é o principal — a carteira sincroniza através dele; os outros são de reserva.",
   "electrum_primary_server": "Servidor principal",
   "electrum_test_connection": "Testar conexão",
+  "electrum_reset_certificate": "Redefinir o certificado salvo. Este servidor apresentou um certificado diferente do anterior — redefina apenas se confiar na alteração.",
   "electrum_remove_server": "Remover servidor",
   "electrum_no_servers_hint": "Nenhum servidor configurado ainda — adicione um abaixo (tcp://host:port ou ssl://host:port).",
   "electrum_server_url": "URL do servidor",

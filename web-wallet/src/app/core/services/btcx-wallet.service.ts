@@ -1361,6 +1361,15 @@ export class BtcxWalletService {
   }
 
   /**
+   * Forget the pinned TLS certificate of a self-signed `ssl://` server, so
+   * the next connection pins what the server presents now. Resolves to
+   * whether a pin existed.
+   */
+  async electrumForgetPin(url: string): Promise<boolean> {
+    return invoke<boolean>('btcx_electrum_forget_pin', { url });
+  }
+
+  /**
    * Chain tip snapshot from the active network's first configured server —
    * the remote-mode replacement for getblockchaininfo. Chain-only: needs no
    * seed and no open wallet. Throws on failure.

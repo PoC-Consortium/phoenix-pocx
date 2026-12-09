@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "První server je primární — peněženka se přes něj synchronizuje; ostatní jsou záložní.",
   "electrum_primary_server": "Primární server",
   "electrum_test_connection": "Otestovat připojení",
+  "electrum_reset_certificate": "Resetovat uložený certifikát. Tento server předložil jiný certifikát než dříve — resetujte jen tehdy, pokud změně důvěřujete.",
   "electrum_remove_server": "Odebrat server",
   "electrum_no_servers_hint": "Zatím nejsou nakonfigurovány žádné servery — přidejte jeden níže (tcp://host:port nebo ssl://host:port).",
   "electrum_server_url": "URL serveru",

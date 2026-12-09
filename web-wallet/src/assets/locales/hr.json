@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Prvi poslužitelj je primarni — novčanik se sinkronizira preko njega; ostali su pričuvni.",
   "electrum_primary_server": "Primarni poslužitelj",
   "electrum_test_connection": "Testiraj vezu",
+  "electrum_reset_certificate": "Poništi spremljeni certifikat. Ovaj poslužitelj predstavio je drugačiji certifikat nego prije — poništite samo ako vjerujete promjeni.",
   "electrum_remove_server": "Ukloni poslužitelj",
   "electrum_no_servers_hint": "Još nema konfiguriranih poslužitelja — dodajte jedan ispod (tcp://host:port ili ssl://host:port).",
   "electrum_server_url": "URL poslužitelja",

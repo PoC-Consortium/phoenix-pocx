@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Primul server este cel principal — portofelul se sincronizează prin el; celelalte sunt de rezervă.",
   "electrum_primary_server": "Server principal",
   "electrum_test_connection": "Testează conexiunea",
+  "electrum_reset_certificate": "Resetează certificatul salvat. Acest server a prezentat un certificat diferit față de cel anterior — resetați doar dacă aveți încredere în schimbare.",
   "electrum_remove_server": "Elimină serverul",
   "electrum_no_servers_hint": "Niciun server configurat încă — adaugă unul mai jos (tcp://host:port sau ssl://host:port).",
   "electrum_server_url": "URL server",

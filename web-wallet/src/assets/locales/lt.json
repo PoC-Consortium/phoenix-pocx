@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Pirmasis serveris yra pagrindinis — piniginė sinchronizuojama per jį; kiti yra atsarginiai.",
   "electrum_primary_server": "Pagrindinis serveris",
   "electrum_test_connection": "Tikrinti ryšį",
+  "electrum_reset_certificate": "Atstatyti išsaugotą sertifikatą. Šis serveris pateikė kitą sertifikatą nei anksčiau — atstatykite tik jei pasitikite pakeitimu.",
   "electrum_remove_server": "Pašalinti serverį",
   "electrum_no_servers_hint": "Serverių dar nesukonfigūruota — pridėkite vieną žemiau (tcp://host:port arba ssl://host:port).",
   "electrum_server_url": "Serverio URL",

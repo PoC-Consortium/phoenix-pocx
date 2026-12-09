@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "İlk sunucu birincildir — cüzdan onun üzerinden eşitlenir; diğerleri yedektir.",
   "electrum_primary_server": "Birincil sunucu",
   "electrum_test_connection": "Bağlantıyı test et",
+  "electrum_reset_certificate": "Kayıtlı sertifikayı sıfırla. Bu sunucu öncekinden farklı bir sertifika sundu — yalnızca değişikliğe güveniyorsanız sıfırlayın.",
   "electrum_remove_server": "Sunucuyu kaldır",
   "electrum_no_servers_hint": "Henüz yapılandırılmış sunucu yok — aşağıya bir tane ekleyin (tcp://host:port veya ssl://host:port).",
   "electrum_server_url": "Sunucu URL'si",

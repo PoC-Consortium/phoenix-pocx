@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "El primer servidor es el principal — la billetera se sincroniza a través de él; los demás son de reserva.",
   "electrum_primary_server": "Servidor principal",
   "electrum_test_connection": "Probar conexión",
+  "electrum_reset_certificate": "Restablecer el certificado guardado. Este servidor presentó un certificado distinto al anterior: restablézcalo solo si confía en el cambio.",
   "electrum_remove_server": "Eliminar servidor",
   "electrum_no_servers_hint": "Aún no hay servidores configurados — añade uno abajo (tcp://host:port o ssl://host:port).",
   "electrum_server_url": "URL del servidor",

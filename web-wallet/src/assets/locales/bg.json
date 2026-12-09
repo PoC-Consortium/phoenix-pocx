@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Първият сървър е основният — портфейлът се синхронизира през него; останалите са резервни.",
   "electrum_primary_server": "Основен сървър",
   "electrum_test_connection": "Тест на връзката",
+  "electrum_reset_certificate": "Нулиране на запазения сертификат. Сървърът представи различен сертификат от преди — нулирайте само ако се доверявате на промяната.",
   "electrum_remove_server": "Премахване на сървър",
   "electrum_no_servers_hint": "Все още няма конфигурирани сървъри — добавете един по-долу (tcp://host:port или ssl://host:port).",
   "electrum_server_url": "URL адрес на сървъра",

@@ -16,6 +16,11 @@
 //! Addresses are rendered under the chain's own HRP (pocx/tpocx/rpocx) —
 //! never through `bitcoin::Address`, which only knows bc/tb/bcrt.
 
+// bdk_wallet 3.2 deprecates wallet-held signing keys (`Wallet::sign`,
+// `LoadParams::extract_keys`); both work throughout 3.x. Moving to
+// caller-owned signers is a follow-up before bdk 4, together with btcx.
+#![allow(deprecated)]
+
 use std::str::FromStr;
 
 use bdk_wallet::miniscript::psbt::PsbtExt;

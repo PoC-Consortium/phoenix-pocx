@@ -304,6 +304,10 @@ Located in `src-tauri/src/btcx_wallet/`, built on the shared btcx crates
 - **state.rs** — seed store (per active wallet), Electrum pool, one open
   wallet runtime (bdk handle + SyncWorker), `btcx-wallet:sync` emitter
   (height + aggregate health), chain-only Electrum broadcast.
+  Electrum TLS is authenticated by `electrum-btcx`: CA roots first,
+  self-signed servers pinned on first use under `btcx-wallet/tls-pins`
+  (a changed certificate fails closed; the server list's "reset
+  certificate" action = `btcx_electrum_forget_pin`).
 - **manager.rs** — descriptor-explicit wallet open + restore probing.
 - **assignments.rs** — client-side forging assignments: POCX/XCOP OP_RETURN
   build/sign/broadcast via BDK (`TxOrdering::Untouched`, plot-address UTXO

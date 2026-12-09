@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "पहला सर्वर प्राथमिक है — वॉलेट इसके माध्यम से सिंक होता है; अन्य फेलओवर हैं।",
   "electrum_primary_server": "प्राथमिक सर्वर",
   "electrum_test_connection": "कनेक्शन जांचें",
+  "electrum_reset_certificate": "सहेजा गया प्रमाणपत्र रीसेट करें। इस सर्वर ने पहले से अलग प्रमाणपत्र प्रस्तुत किया — केवल तभी रीसेट करें जब आप इस बदलाव पर भरोसा करते हों।",
   "electrum_remove_server": "सर्वर हटाएं",
   "electrum_no_servers_hint": "अभी तक कोई सर्वर कॉन्फ़िगर नहीं किया गया — नीचे एक जोड़ें (tcp://host:port या ssl://host:port)।",
   "electrum_server_url": "सर्वर URL",

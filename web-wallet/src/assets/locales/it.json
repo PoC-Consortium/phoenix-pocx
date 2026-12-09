@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Il primo server è quello principale — il portafoglio si sincronizza tramite esso; gli altri sono di riserva.",
   "electrum_primary_server": "Server principale",
   "electrum_test_connection": "Prova connessione",
+  "electrum_reset_certificate": "Reimposta il certificato salvato. Questo server ha presentato un certificato diverso dal precedente: reimposta solo se ti fidi della modifica.",
   "electrum_remove_server": "Rimuovi server",
   "electrum_no_servers_hint": "Nessun server ancora configurato — aggiungine uno sotto (tcp://host:port o ssl://host:port).",
   "electrum_server_url": "URL del server",

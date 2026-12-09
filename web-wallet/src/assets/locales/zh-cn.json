@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "第一个服务器为主服务器——钱包通过它同步；其余为备用服务器。",
   "electrum_primary_server": "主服务器",
   "electrum_test_connection": "测试连接",
+  "electrum_reset_certificate": "重置已保存的证书。此服务器出示的证书与之前不同——仅在您信任此更改时才重置。",
   "electrum_remove_server": "移除服务器",
   "electrum_no_servers_hint": "尚未配置服务器——请在下方添加一个（tcp://host:port 或 ssl://host:port）。",
   "electrum_server_url": "服务器 URL",

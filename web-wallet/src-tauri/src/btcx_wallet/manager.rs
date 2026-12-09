@@ -39,6 +39,11 @@
 //! factored into [`probe_branch_hits`] / [`select_restore_policy`] with
 //! the history lookup injected, so it is unit-testable without a server.
 
+// bdk_wallet 3.2 deprecates wallet-held signing keys (`Wallet::sign`,
+// `LoadParams::extract_keys`); both work throughout 3.x. Moving to
+// caller-owned signers is a follow-up before bdk 4, together with btcx.
+#![allow(deprecated)]
+
 use anyhow::{anyhow, Context, Result};
 use bdk_wallet::rusqlite::Connection;
 use bdk_wallet::{KeychainKind, Wallet};
