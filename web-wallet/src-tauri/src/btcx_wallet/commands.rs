@@ -768,12 +768,6 @@ pub fn rescan_legacy_impl(
     let config = state.get_config();
     let network = config.network;
 
-    // No legacy branch to rescan off-mainnet — testnet/regtest are coin
-    // type 1' end to end.
-    if network != WalletNetwork::Mainnet {
-        return migration_result(state, V30MigrationOutcome::Noop, None, None);
-    }
-
     if state.active_source(&config) == WalletSourceCfg::Descriptor {
         return migration_result(
             state,
@@ -3271,7 +3265,7 @@ mod tests {
     }
 
     /// The rescan's OFFLINE early-return paths (everything before the
-    /// probe): off-mainnet no-op, descriptor no-op, passphrase defer.
+    /// probe): descriptor no-op, passphrase defer.
     #[test]
     fn rescan_legacy_offline_early_returns() {
         let _guard = DATA_DIR_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -3279,16 +3273,7 @@ mod tests {
         std::env::set_var("PHOENIX_DATA_DIR", dir.path());
         std::env::set_var("PACT_DISABLE_KEYRING", "1");
 
-        // (1) Off-mainnet: no legacy branch exists — no-op before anything.
-        let state = offline_regtest_state();
-        create_wallet_impl(&state, None, MNEMONIC_24, None, "", Some("w".into()), None).unwrap();
-        assert_eq!(
-            rescan_legacy_impl(&state, None).unwrap().outcome,
-            V30MigrationOutcome::Noop
-        );
-        state.close_runtime();
-
-        // (2) Mainnet, passphrase-encrypted seed: DEFERS before the probe —
+        // (1) Mainnet, passphrase-encrypted seed: DEFERS before the probe —
         // a v30 pocket could not inherit the passphrase protection.
         let dir = tempfile::tempdir().unwrap();
         std::env::set_var("PHOENIX_DATA_DIR", dir.path());

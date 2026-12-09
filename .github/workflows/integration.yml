@@ -1,0 +1,124 @@
+name: Integration (regtest)
+
+# The wallet against a REAL Bitcoin-PoCX node and a REAL Electrum server on
+# a throw-away regtest chain (web-wallet/regtest/regtest.py). The binaries
+# are the published releases pinned in web-wallet/regtest/versions.json,
+# checksum-verified and cached.
+#
+#   core      Angular services + CoreWalletBackend over JSON-RPC (Karma).
+#             Every RPC the app calls is exercised and its answer checked.
+#   electrum  The BDK/Electrum backend (Rust) against node + electrs,
+#             mirroring the Core scenarios; the node is the oracle.
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core RPC (regtest node)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web-wallet
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: web-wallet/package-lock.json
+
+      - name: Cache regtest binaries
+        uses: actions/cache@v4
+        with:
+          path: web-wallet/regtest/.cache
+          key: regtest-bin-${{ runner.os }}-${{ hashFiles('web-wallet/regtest/versions.json') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch pinned node + electrs
+        run: python regtest/regtest.py fetch
+
+      # A new or removed `.call('method')` in the app must be reflected in the
+      # generated inventory (and so in the coverage gate of the suite).
+      - name: RPC inventory is up to date
+        run: python regtest/regtest.py rpc-inventory --check
+
+      # The node's `help` text of every RPC the app uses, against the
+      # committed snapshot: a changed signature shows up as a diff here.
+      - name: RPC signatures match the snapshot
+        run: npm run test:rpc-help
+
+      - name: Core integration suite
+        run: npm run test:integration
+
+      - name: Upload regtest logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regtest-logs-core
+          path: web-wallet/regtest/.run
+          if-no-files-found: ignore
+          retention-days: 7
+
+  electrum:
+    name: Electrum / BDK (regtest node + electrs)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: web-wallet
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: web-wallet/src-tauri
+
+      - name: Cache regtest binaries
+        uses: actions/cache@v4
+        with:
+          path: web-wallet/regtest/.cache
+          key: regtest-bin-${{ runner.os }}-${{ hashFiles('web-wallet/regtest/versions.json') }}
+
+      - name: Fetch pinned node + electrs
+        run: python regtest/regtest.py fetch
+
+      # Tauri embeds the frontend directory at compile time; the tests do not
+      # need its contents.
+      - name: Placeholder frontend directory
+        shell: bash
+        run: mkdir -p dist/web-wallet/browser
+
+      - name: Rust unit tests
+        working-directory: web-wallet/src-tauri
+        run: cargo test --features wallet --lib
+
+      - name: Electrum integration suite
+        run: >-
+          python regtest/regtest.py run --
+          cargo test --manifest-path src-tauri/Cargo.toml --features wallet
+          --test btcx_wallet_regtest -- --ignored --test-threads=1
+
+      - name: Upload regtest logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regtest-logs-electrum
+          path: web-wallet/regtest/.run
+          if-no-files-found: ignore
+          retention-days: 7

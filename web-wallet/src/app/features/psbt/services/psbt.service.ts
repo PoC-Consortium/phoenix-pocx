@@ -26,6 +26,40 @@ const PSBT_MAGIC = [0x70, 0x73, 0x62, 0x74, 0xff];
  * this service only orchestrates the calls and classifies outputs
  * (external / mine / change) against the active wallet.
  */
+/**
+ * The data carried by an OP_RETURN script, as hex (all pushes concatenated).
+ *
+ * Read from the script bytes, not from the node's `asm`: asm prints pushes
+ * of up to four bytes as decimal numbers ("OP_RETURN -7274432" for c0ffee).
+ */
+export function opReturnPayloadHex(scriptHex: string | undefined): string | undefined {
+  if (!scriptHex || !scriptHex.toLowerCase().startsWith('6a')) return undefined;
+  const hex = scriptHex.toLowerCase();
+  let pos = 2;
+  let payload = '';
+  while (pos < hex.length) {
+    const opcode = parseInt(hex.slice(pos, pos + 2), 16);
+    pos += 2;
+    let length: number;
+    if (opcode >= 0x01 && opcode <= 0x4b) {
+      length = opcode;
+    } else if (opcode === 0x4c) {
+      length = parseInt(hex.slice(pos, pos + 2), 16);
+      pos += 2;
+    } else if (opcode === 0x4d) {
+      // little-endian 16-bit length
+      length = parseInt(hex.slice(pos + 2, pos + 4) + hex.slice(pos, pos + 2), 16);
+      pos += 4;
+    } else {
+      // Not a data push (OP_0, OP_1…OP_16, …): nothing to show for it.
+      continue;
+    }
+    payload += hex.slice(pos, pos + length * 2);
+    pos += length * 2;
+  }
+  return payload || undefined;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PsbtService {
   private readonly walletRpc = inject(WalletRpcService);
@@ -167,7 +201,7 @@ export class PsbtService {
           index: vout.n,
           amount: vout.valueSat / 1e8,
           kind: 'data',
-          dataHex: vout.scriptHex.length > 4 ? vout.scriptHex.slice(4) : undefined,
+          dataHex: opReturnPayloadHex(vout.scriptHex),
         };
       }
       // The decoder stamps the open wallet's keychains on each output, so
@@ -277,8 +311,7 @@ export class PsbtService {
       decoded.tx.vout.map(async (vout, index): Promise<PsbtOutputView> => {
         const address = vout.scriptPubKey.address;
         if (vout.scriptPubKey.type === 'nulldata') {
-          // asm reads "OP_RETURN <payload-hex>"
-          const dataHex = vout.scriptPubKey.asm?.split(' ').slice(1).join('') || undefined;
+          const dataHex = opReturnPayloadHex(vout.scriptPubKey.hex);
           return { index, amount: vout.value, kind: 'data', dataHex };
         }
         let kind: PsbtOutputView['kind'] = 'external';

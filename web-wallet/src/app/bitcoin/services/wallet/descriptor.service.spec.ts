@@ -126,23 +126,28 @@ describe('DescriptorService', () => {
       expect(paths.some(p => p.includes(`'/${BTCX_COIN_TYPE}'/`))).toBeFalse();
     });
 
-    it('testnet: additionally the full legacy set at 1h', () => {
+    it('testnet: coin type 0h only — 1h is the current branch, never legacy', () => {
       const { descriptors } = service.generateLegacyRestoreDescriptors(TEST_MNEMONIC, {
         isTestnet: true,
       });
-      expect(descriptors.length).toBe(16);
+      expect(descriptors.length).toBe(8);
       const paths = descriptors.map(d => d.path);
       for (const purpose of [44, 49, 84, 86]) {
         expect(paths).toContain(`m/${purpose}'/0'/0'/0/*`);
-        expect(paths).toContain(`m/${purpose}'/1'/0'/0/*`);
       }
+      expect(paths.some(p => p.includes("'/1'/0'/"))).toBeFalse();
+      // Disjoint from the wallet's own (current) descriptors.
+      const current = new Set(
+        service
+          .generateNewWalletDescriptors(TEST_MNEMONIC, { isTestnet: true })
+          .descriptors.map(d => d.descriptor)
+      );
+      expect(descriptors.some(d => current.has(d.descriptor))).toBeFalse();
     });
 
     it('mainnet legacy + BTCX sets together are unique and checksum-valid', () => {
       // On mainnet the legacy branches (coin 0') and the new-wallet branches
       // (BTCX coin type) are disjoint, so the combined set is fully unique.
-      // (On testnet both sit at coin 1', so the new set is intentionally a
-      // subset of the legacy set — see the network-coin-type test above.)
       const descriptors = [
         ...service.generateLegacyRestoreDescriptors(TEST_MNEMONIC, { isTestnet: false })
           .descriptors,

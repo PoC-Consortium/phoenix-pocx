@@ -136,7 +136,52 @@
               "node_modules/material-icons/iconfont/material-icons.css",
               "src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "exclude": ["**/*.integration.spec.ts"]
+          }
+        },
+        "test-integration": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "stylePreprocessorOptions": {
+              "includePaths": ["src"]
+            },
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets"
+              }
+            ],
+            "styles": [
+              "node_modules/@fontsource/roboto/300.css",
+              "node_modules/@fontsource/roboto/400.css",
+              "node_modules/@fontsource/roboto/500.css",
+              "node_modules/@fontsource/montserrat/300.css",
+              "node_modules/@fontsource/montserrat/400.css",
+              "node_modules/@fontsource/montserrat/500.css",
+              "node_modules/@fontsource/montserrat/600.css",
+              "node_modules/@fontsource/montserrat/700.css",
+              "node_modules/@fontsource/roboto-mono/400.css",
+              "node_modules/@fontsource/roboto-mono/500.css",
+              "node_modules/material-icons/iconfont/material-icons.css",
+              "src/styles.scss"
+            ],
+            "scripts": [],
+            "include": ["**/*.integration.spec.ts"],
+            "karmaConfig": "karma.integration.conf.js",
+            "watch": false,
+            "progress": false
           }
         },
         "lint": {
