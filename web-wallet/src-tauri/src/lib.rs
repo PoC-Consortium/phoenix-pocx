@@ -1182,6 +1182,8 @@ pub fn run() {
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_electrum_probe,
             #[cfg(feature = "wallet")]
+            btcx_wallet::commands::btcx_electrum_forget_pin,
+            #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_chain_info,
             write_text_file,
             write_binary_file,

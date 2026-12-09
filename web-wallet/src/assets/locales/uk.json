@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Перший сервер — основний: гаманець синхронізується через нього; інші — резервні.",
   "electrum_primary_server": "Основний сервер",
   "electrum_test_connection": "Перевірити з'єднання",
+  "electrum_reset_certificate": "Скинути збережений сертифікат. Сервер надав інший сертифікат, ніж раніше — скидайте, лише якщо довіряєте цій зміні.",
   "electrum_remove_server": "Видалити сервер",
   "electrum_no_servers_hint": "Ще немає налаштованих серверів — додайте один нижче (tcp://host:port або ssl://host:port).",
   "electrum_server_url": "URL сервера",

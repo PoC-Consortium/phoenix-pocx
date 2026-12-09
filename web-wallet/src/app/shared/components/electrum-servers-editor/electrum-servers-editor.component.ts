@@ -93,6 +93,17 @@ import { BtcxWalletService, BtcxNetwork } from '../../../core/services/btcx-wall
             </span>
 
             @if (testResults()[server]; as result) {
+              @if (result.certChanged) {
+                <button
+                  mat-icon-button
+                  class="reset-cert"
+                  [disabled]="disabled || testing() === server"
+                  (click)="resetCertificate(server)"
+                  [matTooltip]="'electrum_reset_certificate' | i18n"
+                >
+                  <mat-icon>lock_reset</mat-icon>
+                </button>
+              }
               <span
                 class="test-result"
                 [class.ok]="result.ok"
@@ -193,6 +204,24 @@ import { BtcxWalletService, BtcxNetwork } from '../../../core/services/btcx-wall
           display: flex;
           align-items: center;
           gap: 8px;
+        }
+
+        .reset-cert {
+          margin-left: auto;
+          width: 32px;
+          height: 32px;
+          padding: 4px;
+          color: #c62828;
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+
+          + .test-result {
+            margin-left: 0;
+          }
         }
 
         .test-result {
@@ -297,7 +326,9 @@ export class ElectrumServersEditorComponent {
 
   newServer = '';
   readonly testing = signal<string | null>(null);
-  readonly testResults = signal<Record<string, { ok: boolean; label: string; detail: string }>>({});
+  readonly testResults = signal<
+    Record<string, { ok: boolean; label: string; detail: string; certChanged?: boolean }>
+  >({});
 
   newServerValid(): boolean {
     const url = this.newServer.trim();
@@ -337,10 +368,31 @@ export class ElectrumServersEditorComponent {
     } catch (err) {
       this.testResults.update(r => ({
         ...r,
-        [server]: { ok: false, label: '✕', detail: `${err}` },
+        [server]: {
+          ok: false,
+          label: '✕',
+          detail: `${err}`,
+          // A self-signed server whose pinned certificate changed fails
+          // closed; offer the explicit reset.
+          certChanged: /certificate changed/i.test(`${err}`),
+        },
       }));
     } finally {
       this.testing.set(null);
     }
+  }
+
+  /** Forget the server's pinned certificate, then test again (re-pins). */
+  async resetCertificate(server: string): Promise<void> {
+    try {
+      await this.btcxWallet.electrumForgetPin(server);
+    } catch (err) {
+      this.testResults.update(r => ({
+        ...r,
+        [server]: { ok: false, label: '✕', detail: `${err}` },
+      }));
+      return;
+    }
+    await this.testServer(server);
   }
 }

@@ -1186,6 +1186,7 @@
   "electrum_primary_server_hint": "The first server is the primary — the wallet syncs through it; the others are failovers.",
   "electrum_primary_server": "Primary server",
   "electrum_test_connection": "Test connection",
+  "electrum_reset_certificate": "Reset the stored certificate. This server presented a different certificate than before — reset only if you trust the change.",
   "electrum_remove_server": "Remove server",
   "electrum_no_servers_hint": "No servers configured yet — add one below (tcp://host:port or ssl://host:port).",
   "electrum_server_url": "Server URL",

@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "De eerste server is de primaire — de wallet synchroniseert daarmee; de andere zijn reserveservers.",
   "electrum_primary_server": "Primaire server",
   "electrum_test_connection": "Verbinding testen",
+  "electrum_reset_certificate": "Opgeslagen certificaat resetten. Deze server toonde een ander certificaat dan voorheen — reset alleen als u de wijziging vertrouwt.",
   "electrum_remove_server": "Server verwijderen",
   "electrum_no_servers_hint": "Nog geen servers geconfigureerd — voeg er hieronder een toe (tcp://host:port of ssl://host:port).",
   "electrum_server_url": "Server-URL",

@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Le premier serveur est le principal — le portefeuille se synchronise via celui-ci ; les autres sont des serveurs de secours.",
   "electrum_primary_server": "Serveur principal",
   "electrum_test_connection": "Tester la connexion",
+  "electrum_reset_certificate": "Réinitialiser le certificat enregistré. Ce serveur a présenté un certificat différent du précédent — ne réinitialisez que si vous faites confiance à ce changement.",
   "electrum_remove_server": "Supprimer le serveur",
   "electrum_no_servers_hint": "Aucun serveur configuré pour l'instant — ajoutez-en un ci-dessous (tcp://host:port ou ssl://host:port).",
   "electrum_server_url": "URL du serveur",

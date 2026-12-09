@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Server pertama adalah yang utama — dompet menyinkronkan melaluinya; yang lain adalah cadangan.",
   "electrum_primary_server": "Server utama",
   "electrum_test_connection": "Uji koneksi",
+  "electrum_reset_certificate": "Atur ulang sertifikat tersimpan. Server ini menampilkan sertifikat yang berbeda dari sebelumnya — atur ulang hanya jika Anda memercayai perubahan tersebut.",
   "electrum_remove_server": "Hapus server",
   "electrum_no_servers_hint": "Belum ada server yang dikonfigurasi — tambahkan satu di bawah (tcp://host:port atau ssl://host:port).",
   "electrum_server_url": "URL Server",

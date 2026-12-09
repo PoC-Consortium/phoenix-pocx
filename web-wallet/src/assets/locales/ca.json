@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "El primer servidor és el principal — el moneder se sincronitza a través seu; els altres són de reserva.",
   "electrum_primary_server": "Servidor principal",
   "electrum_test_connection": "Prova la connexió",
+  "electrum_reset_certificate": "Restableix el certificat desat. Aquest servidor ha presentat un certificat diferent de l’anterior: restabliu-lo només si confieu en el canvi.",
   "electrum_remove_server": "Elimina el servidor",
   "electrum_no_servers_hint": "Encara no hi ha servidors configurats — afegeix-ne un a sota (tcp://host:port o ssl://host:port).",
   "electrum_server_url": "URL del servidor",

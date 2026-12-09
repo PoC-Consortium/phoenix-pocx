@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Први сервер је примарни — новчаник се синхронизује преко њега; остали су резервни.",
   "electrum_primary_server": "Примарни сервер",
   "electrum_test_connection": "Тестирај везу",
+  "electrum_reset_certificate": "Ресетуј сачувани сертификат. Овај сервер је приказао другачији сертификат него раније — ресетујте само ако верујете промени.",
   "electrum_remove_server": "Уклони сервер",
   "electrum_no_servers_hint": "Још нема подешених сервера — додајте један испод (tcp://host:port или ssl://host:port).",
   "electrum_server_url": "URL сервера",

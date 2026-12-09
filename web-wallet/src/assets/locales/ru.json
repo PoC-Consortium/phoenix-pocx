@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Первый сервер — основной: через него синхронизируется кошелёк; остальные — резервные.",
   "electrum_primary_server": "Основной сервер",
   "electrum_test_connection": "Проверить соединение",
+  "electrum_reset_certificate": "Сбросить сохранённый сертификат. Сервер предъявил другой сертификат, чем раньше — сбрасывайте, только если доверяете этому изменению.",
   "electrum_remove_server": "Удалить сервер",
   "electrum_no_servers_hint": "Серверы ещё не настроены — добавьте один ниже (tcp://host:port или ssl://host:port).",
   "electrum_server_url": "URL сервера",

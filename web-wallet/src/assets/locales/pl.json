@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Pierwszy serwer jest podstawowy — portfel synchronizuje się przez niego; pozostałe są zapasowe.",
   "electrum_primary_server": "Serwer podstawowy",
   "electrum_test_connection": "Testuj połączenie",
+  "electrum_reset_certificate": "Zresetuj zapisany certyfikat. Ten serwer przedstawił inny certyfikat niż wcześniej — resetuj tylko, jeśli ufasz tej zmianie.",
   "electrum_remove_server": "Usuń serwer",
   "electrum_no_servers_hint": "Nie skonfigurowano jeszcze żadnych serwerów — dodaj jeden poniżej (tcp://host:port lub ssl://host:port).",
   "electrum_server_url": "Adres URL serwera",

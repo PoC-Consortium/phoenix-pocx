@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Ensimmäinen palvelin on ensisijainen — lompakko synkronoituu sen kautta; muut ovat varapalvelimia.",
   "electrum_primary_server": "Ensisijainen palvelin",
   "electrum_test_connection": "Testaa yhteys",
+  "electrum_reset_certificate": "Nollaa tallennettu varmenne. Palvelin esitti eri varmenteen kuin aiemmin — nollaa vain, jos luotat muutokseen.",
   "electrum_remove_server": "Poista palvelin",
   "electrum_no_servers_hint": "Palvelimia ei ole vielä määritetty — lisää yksi alle (tcp://host:port tai ssl://host:port).",
   "electrum_server_url": "Palvelimen URL-osoite",

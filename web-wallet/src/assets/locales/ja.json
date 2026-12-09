@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "最初のサーバーがプライマリです — ウォレットはこれを通じて同期します。他はフェイルオーバーです。",
   "electrum_primary_server": "プライマリサーバー",
   "electrum_test_connection": "接続をテスト",
+  "electrum_reset_certificate": "保存済みの証明書をリセットします。このサーバーは以前と異なる証明書を提示しました。変更を信頼できる場合のみリセットしてください。",
   "electrum_remove_server": "サーバーを削除",
   "electrum_no_servers_hint": "サーバーがまだ設定されていません — 下に追加してください（tcp://host:port または ssl://host:port）。",
   "electrum_server_url": "サーバー URL",

@@ -1185,6 +1185,7 @@
   "electrum_primary_server_hint": "Der erste Server ist der primäre — die Wallet synchronisiert über ihn; die anderen sind Ausweichserver.",
   "electrum_primary_server": "Primärer Server",
   "electrum_test_connection": "Verbindung testen",
+  "electrum_reset_certificate": "Gespeichertes Zertifikat zurücksetzen. Dieser Server hat ein anderes Zertifikat als zuvor vorgelegt – nur zurücksetzen, wenn Sie der Änderung vertrauen.",
   "electrum_remove_server": "Server entfernen",
   "electrum_no_servers_hint": "Noch keine Server konfiguriert — füge unten einen hinzu (tcp://host:port oder ssl://host:port).",
   "electrum_server_url": "Server-URL",
