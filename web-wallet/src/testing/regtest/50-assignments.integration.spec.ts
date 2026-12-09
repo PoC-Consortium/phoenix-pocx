@@ -3,8 +3,13 @@
  * revoke_assignment / get_assignment), through MiningRpcService as the
  * assignment page drives it. Regtest delays: an assignment activates 4
  * blocks after it confirms, a revocation takes effect after 8.
+ *
+ * Needs a node with v31.3.1-pocx behaviour: `get_assignment` reports a
+ * `pending` mempool operation, and a rejected assignment/revocation is
+ * abandoned by the node itself.
  */
 import { setupRegtest, RegtestContext, fundedWallet, expectRejection, toSats } from './harness';
+import { applyPendingAssignment } from '../../app/bitcoin/services/rpc/mining-rpc.service';
 
 const ACTIVATION_DELAY = 4;
 const REVOCATION_DELAY = 8;
@@ -35,14 +40,31 @@ describe('Forging assignments (Core)', () => {
     let status = await ctx.miningRpc.getAssignmentStatus(plot);
     expect(status.state).toBe('UNASSIGNED');
     expect(status.has_assignment).toBeFalse();
+    expect(status.pending).toBeUndefined();
 
     // --- create -----------------------------------------------------------
     const created = await ctx.miningRpc.createForgingAssignment(wallet, plot, forging);
     expect(created.plot_address).toBe(plot);
     expect(created.forging_address).toBe(forging);
     expect(await ctx.oracle.inMempool(created.txid)).toBeTrue();
-    // Unconfirmed: the chain state has not changed yet.
-    expect((await ctx.miningRpc.getAssignmentStatus(plot)).state).toBe('UNASSIGNED');
+    // Unconfirmed: the chain state has not changed yet, but the node reports
+    // the mempool operation, and the app shows it as the transition.
+    status = await ctx.miningRpc.getAssignmentStatus(plot);
+    expect(status.state).toBe('UNASSIGNED');
+    expect(status.pending).toEqual({
+      type: 'assignment',
+      txid: created.txid,
+      forging_address: forging,
+    });
+    let shown = applyPendingAssignment(status);
+    expect(shown.state).toBe('ASSIGNING');
+    expect(shown.forging_address).toBe(forging);
+    expect(shown.assignment_txid).toBe(created.txid);
+    expect(shown.activation_height).toBeUndefined();
+    // A query for an explicit height is the confirmed view only.
+    expect(
+      (await ctx.miningRpc.getAssignmentStatus(plot, await ctx.oracle.height())).pending
+    ).toBeUndefined();
 
     // The transaction proves ownership by spending a plot-address coin and
     // carries one zero-value OP_RETURN.
@@ -61,6 +83,7 @@ describe('Forging assignments (Core)', () => {
     const assignedAt = await ctx.oracle.height();
     status = await ctx.miningRpc.getAssignmentStatus(plot);
     expect(status.state).toBe('ASSIGNING');
+    expect(status.pending).withContext('confirmed: no longer pending').toBeUndefined();
     expect(status.has_assignment).toBeTrue();
     expect(status.forging_address).toBe(forging);
     expect(status.assignment_txid).toBe(created.txid);
@@ -79,10 +102,21 @@ describe('Forging assignments (Core)', () => {
     await ctx.oracle.fund(plot, 0.2);
     const revoked = await ctx.miningRpc.revokeForgingAssignment(wallet, plot);
     expect(revoked.plot_address).toBe(plot);
+    // Unconfirmed: still ASSIGNED on chain, the revocation is pending.
+    status = await ctx.miningRpc.getAssignmentStatus(plot);
+    expect(status.state).toBe('ASSIGNED');
+    expect(status.pending).toEqual({ type: 'revocation', txid: revoked.txid });
+    shown = applyPendingAssignment(status);
+    expect(shown.state).toBe('REVOKING');
+    expect(shown.revocation_txid).toBe(revoked.txid);
+    expect(shown.forging_address).toBe(forging);
+    expect(shown.revocation_effective_height).toBeUndefined();
+
     await ctx.oracle.mine(1);
     const revokedAt = await ctx.oracle.height();
     status = await ctx.miningRpc.getAssignmentStatus(plot);
     expect(status.state).toBe('REVOKING');
+    expect(status.pending).withContext('confirmed: no longer pending').toBeUndefined();
     expect(status.revocation_txid).toBe(revoked.txid);
     expect(status.revocation_height).toBe(revokedAt);
     expect(status.revocation_effective_height).toBe(revokedAt + REVOCATION_DELAY);
@@ -169,30 +203,37 @@ describe('Forging assignments (Core)', () => {
     expect(await ctx.oracle.call<string[]>('getrawmempool')).toEqual([]);
   });
 
-  it('ASG-06 revoking without an active assignment is refused; the recorded transaction can be abandoned', async () => {
+  it('ASG-06 revoking without an active assignment is refused and abandoned by the node; the plot coin stays usable', async () => {
     const { wallet, plot } = await plotWallet();
     const message = await expectRejection(ctx.miningRpc.revokeForgingAssignment(wallet, plot));
     expect(message).toContain('cannot-revoke-inactive');
     expect(await ctx.oracle.call<string[]>('getrawmempool')).toEqual([]);
 
-    // NODE BEHAVIOUR (v31.3-pocx): the refused revocation stays recorded in
-    // the wallet and keeps the plot coin reserved, so a following assignment
-    // fails until that transaction is abandoned — which the app can do.
-    const stuck = /Transaction ([0-9a-f]{64}) was recorded in the wallet/.exec(message)?.[1];
-    expect(stuck).withContext(message).toBeTruthy();
-    expect(
-      await expectRejection(
-        ctx.miningRpc.createForgingAssignment(wallet, plot, await ctx.oracle.externalAddress())
-      )
-    ).toContain('Cannot prove ownership');
+    // NODE BEHAVIOUR (v31.3.1-pocx): the node abandons the refused
+    // transaction itself. It stays in the wallet history, marked abandoned…
+    const refused =
+      /Transaction ([0-9a-f]{64}) was not accepted by the local mempool and has been abandoned/.exec(
+        message
+      )?.[1];
+    expect(refused).withContext(message).toBeTruthy();
+    const recorded = await ctx.walletRpc.getTransaction(wallet, refused as string);
+    const details = recorded.details as { category: string; abandoned?: boolean }[];
+    expect(details.length).toBeGreaterThan(0);
+    expect(details.every(d => d.category !== 'send' || d.abandoned === true))
+      .withContext(JSON.stringify(details))
+      .toBeTrue();
+    expect((await ctx.miningRpc.getAssignmentStatus(plot)).pending).toBeUndefined();
 
-    await ctx.walletRpc.abandonTransaction(wallet, stuck as string);
-    const created = await ctx.miningRpc.createForgingAssignment(
-      wallet,
-      plot,
-      await ctx.oracle.externalAddress()
-    );
+    // …so the plot coin is free again and the next assignment goes through
+    // without the app having to abandon anything.
+    const forging = await ctx.oracle.externalAddress();
+    const created = await ctx.miningRpc.createForgingAssignment(wallet, plot, forging);
     expect(await ctx.oracle.inMempool(created.txid)).toBeTrue();
+    expect((await ctx.miningRpc.getAssignmentStatus(plot)).pending).toEqual({
+      type: 'assignment',
+      txid: created.txid,
+      forging_address: forging,
+    });
   });
 
   it('ASG-07 a second assignment while the first is pending is refused and changes nothing', async () => {
@@ -205,9 +246,11 @@ describe('Forging assignments (Core)', () => {
       ctx.miningRpc.createForgingAssignment(wallet, plot, await ctx.oracle.externalAddress())
     );
     expect(message).toContain('plot-not-available-for-assignment');
+    expect(message).toContain('has been abandoned');
     const status = await ctx.miningRpc.getAssignmentStatus(plot);
     expect(status.assignment_txid).toBe(created.txid);
     expect(status.forging_address).toBe(first);
     expect(status.state).toBe('ASSIGNING');
+    expect(status.pending).withContext('the refused attempt is not pending').toBeUndefined();
   });
 });
