@@ -26,10 +26,4 @@ export type {
 } from './wallet-rpc.service';
 
 export { MiningRpcService } from './mining-rpc.service';
-export type {
-  MiningInfo,
-  BlockTemplate,
-  PocxAssignment,
-  PocxMiningStatus,
-  PlotInfo,
-} from './mining-rpc.service';
+export type { BlockTemplate } from './mining-rpc.service';

@@ -466,8 +466,14 @@ export class WalletManagerService {
         if (scan.importLegacy) {
           // INACTIVE: spendable and watched, but never handing out
           // addresses — legacy coins migrate to the BTCX branch as change.
+          // On test networks the legacy set repeats the current branch
+          // (coin type 1). Importing those again as inactive would
+          // DEACTIVATE the wallet's own receive/change descriptors and
+          // leave it without keys for new addresses — keep the true extras.
+          const current = new Set(pocxSet.descriptors.map(d => d.descriptor));
           legacyEntries = this.descriptorService
             .formatForImport(legacySet)
+            .filter(entry => !current.has(entry.desc))
             .map(entry => ({ ...entry, active: false }));
         }
       }
@@ -602,10 +608,11 @@ export class WalletManagerService {
       });
 
       const timestamp = rescanToTimestamp(options.rescan);
+      // The node refuses a label on a ranged descriptor (xpub…/*).
       const importSet = options.descriptors.map(desc => ({
         desc,
         timestamp,
-        label: 'watch',
+        ...(desc.includes('*') ? {} : { label: 'watch' }),
       }));
 
       const importResults = await this.walletRpc.importDescriptors(options.walletName, importSet);

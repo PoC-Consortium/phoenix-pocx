@@ -8,14 +8,10 @@ export interface WalletInfo {
   walletname: string;
   walletversion: number;
   format: string;
-  balance: number;
-  unconfirmed_balance: number;
-  immature_balance: number;
   txcount: number;
   keypoolsize: number;
   keypoolsize_hd_internal?: number;
   unlocked_until?: number;
-  paytxfee: number;
   private_keys_enabled: boolean;
   avoid_reuse: boolean;
   scanning: boolean | { duration: number; progress: number };
@@ -500,8 +496,9 @@ export class WalletRpcService {
         options.comment ?? '',
         options.subtractFeeFrom ?? [],
         options.replaceable ?? true,
-        options.confTarget ?? 6,
-        'unset',
+        // The node rejects conf_target together with fee_rate.
+        options.feeRate ? null : (options.confTarget ?? 6),
+        options.feeRate ? null : 'unset',
         options.feeRate ?? null,
       ],
       walletName

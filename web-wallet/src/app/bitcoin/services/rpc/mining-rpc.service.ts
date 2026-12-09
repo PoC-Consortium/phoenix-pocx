@@ -2,20 +2,6 @@ import { Injectable, inject } from '@angular/core';
 import { RpcClientService } from './rpc-client.service';
 
 /**
- * Mining information from getmininginfo
- */
-export interface MiningInfo {
-  blocks: number;
-  currentblockweight?: number;
-  currentblocktx?: number;
-  difficulty: number;
-  networkhashps: number;
-  pooledtx: number;
-  chain: string;
-  warnings: string;
-}
-
-/**
  * Block template for mining
  */
 export interface BlockTemplate {
@@ -29,15 +15,18 @@ export interface BlockTemplate {
   coinbaseaux: Record<string, string>;
   coinbasevalue: number;
   longpollid: string;
-  target: string;
+  /** Proof-of-work field: absent on Bitcoin-PoCX. */
+  target?: string;
   mintime: number;
   mutable: string[];
-  noncerange: string;
+  /** Proof-of-work field: absent on Bitcoin-PoCX. */
+  noncerange?: string;
   sigoplimit: number;
   sizelimit: number;
   weightlimit: number;
   curtime: number;
-  bits: string;
+  /** Proof-of-work field: absent on Bitcoin-PoCX. */
+  bits?: string;
   height: number;
   default_witness_commitment?: string;
 }
@@ -96,50 +85,11 @@ export interface RevokeAssignmentResult {
 }
 
 /**
- * PoCX Assignment Info (Bitcoin-PoCX specific)
- * This is specific to the Proof-of-Capacity-X consensus mechanism
- */
-export interface PocxAssignment {
-  assignment_id: string;
-  wallet_address: string;
-  plot_id: string;
-  nonce_start: number;
-  nonce_count: number;
-  deadline: number;
-  height: number;
-  signature: string;
-}
-
-/**
- * PoCX Mining Status (Bitcoin-PoCX specific)
- */
-export interface PocxMiningStatus {
-  is_mining: boolean;
-  current_height: number;
-  best_deadline: number | null;
-  assignments_count: number;
-  plots_assigned: string[];
-  last_block_mined?: number;
-}
-
-/**
- * Plot Information (Bitcoin-PoCX specific)
- */
-export interface PlotInfo {
-  plot_id: string;
-  path: string;
-  size_gb: number;
-  nonce_count: number;
-  status: 'active' | 'inactive' | 'error';
-  last_verified?: number;
-}
-
-/**
  * MiningRpcService handles all mining-related RPC calls.
  *
  * This service provides methods for:
  * - Standard Bitcoin mining operations (getblocktemplate, submitblock)
- * - Bitcoin-PoCX specific operations (assignments, plots, capacity proofs)
+ * - Bitcoin-PoCX forging assignments (get/create/revoke)
  *
  * Note: Bitcoin-PoCX uses Proof-of-Capacity-X instead of Proof-of-Work,
  * so some standard mining RPCs may behave differently.
@@ -151,22 +101,6 @@ export class MiningRpcService {
   // ============================================================
   // Standard Mining RPCs
   // ============================================================
-
-  /**
-   * Get mining information
-   */
-  async getMiningInfo(): Promise<MiningInfo> {
-    return this.rpc.call<MiningInfo>('getmininginfo');
-  }
-
-  /**
-   * Get network hash rate
-   * @param nblocks - Number of blocks to average (default 120, -1 for since last difficulty change)
-   * @param height - Block height to end at (default -1 for current tip)
-   */
-  async getNetworkHashPs(nblocks = 120, height = -1): Promise<number> {
-    return this.rpc.call<number>('getnetworkhashps', [nblocks, height]);
-  }
 
   /**
    * Get block template for mining
@@ -226,133 +160,6 @@ export class MiningRpcService {
    */
   async generateBlock(address: string, transactions: string[]): Promise<{ hash: string }> {
     return this.rpc.call('generateblock', [address, transactions]);
-  }
-
-  // ============================================================
-  // Bitcoin-PoCX Specific RPCs
-  // These are custom RPCs for Proof-of-Capacity-X consensus
-  // ============================================================
-
-  /**
-   * Get PoCX mining status
-   * Returns current mining state for this node
-   */
-  async getPocxMiningStatus(): Promise<PocxMiningStatus> {
-    return this.rpc.call<PocxMiningStatus>('get_mining_status');
-  }
-
-  /**
-   * Create a new mining assignment
-   * Assigns plot capacity to mine for a specific wallet
-   *
-   * @param walletAddress - Address to receive mining rewards
-   * @param plotIds - Plot IDs to use for mining
-   */
-  async createAssignment(walletAddress: string, plotIds: string[]): Promise<PocxAssignment> {
-    return this.rpc.call<PocxAssignment>('create_assignment', [walletAddress, plotIds]);
-  }
-
-  /**
-   * Submit a deadline (proof of capacity)
-   * Used when a plot finds a valid deadline for the current block
-   *
-   * @param assignmentId - The assignment this deadline is for
-   * @param nonce - The nonce that produced this deadline
-   * @param deadline - The calculated deadline value
-   * @param signature - Signature proving ownership
-   */
-  async submitDeadline(
-    assignmentId: string,
-    nonce: number,
-    deadline: number,
-    signature: string
-  ): Promise<{ accepted: boolean; message?: string }> {
-    return this.rpc.call('submit_deadline', [assignmentId, nonce, deadline, signature]);
-  }
-
-  /**
-   * Get current mining assignments
-   */
-  async getAssignments(walletAddress?: string): Promise<PocxAssignment[]> {
-    const params: unknown[] = walletAddress ? [walletAddress] : [];
-    return this.rpc.call<PocxAssignment[]>('get_assignments', params);
-  }
-
-  /**
-   * Cancel a mining assignment
-   */
-  async cancelAssignment(assignmentId: string): Promise<boolean> {
-    return this.rpc.call<boolean>('cancel_assignment', [assignmentId]);
-  }
-
-  /**
-   * List registered plots
-   */
-  async listPlots(): Promise<PlotInfo[]> {
-    return this.rpc.call<PlotInfo[]>('list_plots');
-  }
-
-  /**
-   * Register a new plot
-   * @param path - Path to the plot file
-   */
-  async registerPlot(path: string): Promise<PlotInfo> {
-    return this.rpc.call<PlotInfo>('register_plot', [path]);
-  }
-
-  /**
-   * Unregister a plot
-   */
-  async unregisterPlot(plotId: string): Promise<boolean> {
-    return this.rpc.call<boolean>('unregister_plot', [plotId]);
-  }
-
-  /**
-   * Verify a plot's integrity
-   */
-  async verifyPlot(plotId: string): Promise<{
-    valid: boolean;
-    errors?: string[];
-    nonces_checked: number;
-  }> {
-    return this.rpc.call('verify_plot', [plotId]);
-  }
-
-  /**
-   * Get the best deadline for current block
-   */
-  async getBestDeadline(): Promise<{
-    height: number;
-    deadline: number | null;
-    assignment_id?: string;
-    nonce?: number;
-  }> {
-    return this.rpc.call('get_best_deadline');
-  }
-
-  /**
-   * Get mining statistics
-   */
-  async getMiningStats(blocks = 100): Promise<{
-    blocks_mined: number;
-    total_rewards: number;
-    average_deadline: number;
-    best_deadline: number;
-    efficiency: number;
-  }> {
-    return this.rpc.call('get_mining_stats', [blocks]);
-  }
-
-  /**
-   * Estimate capacity requirements
-   * Returns estimated plot size needed to mine blocks at given rate
-   */
-  async estimateCapacity(blocksPerDay: number): Promise<{
-    estimated_capacity_tb: number;
-    current_network_capacity_tb: number;
-    current_difficulty: number;
-  }> {
-    return this.rpc.call('estimate_capacity', [blocksPerDay]);
   }
 
   // ============================================================

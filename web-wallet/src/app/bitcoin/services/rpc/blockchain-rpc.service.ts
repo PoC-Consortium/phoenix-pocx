@@ -17,7 +17,8 @@ export interface BlockchainInfo {
   chainwork: string;
   size_on_disk: number;
   pruned: boolean;
-  warnings: string;
+  /** A list since Core v28 (a single string before). */
+  warnings: string[] | string;
 }
 
 /**
@@ -32,8 +33,10 @@ export interface BlockHeader {
   merkleroot: string;
   time: number;
   mediantime: number;
-  nonce: number;
-  bits: string;
+  /** Proof-of-work field: absent on Bitcoin-PoCX headers. */
+  nonce?: number;
+  /** Proof-of-work field: absent on Bitcoin-PoCX headers. */
+  bits?: string;
   difficulty: number;
   chainwork: string;
   nTx: number;
@@ -124,7 +127,8 @@ export interface NetworkInfo {
   relayfee: number;
   incrementalfee: number;
   localaddresses: LocalAddress[];
-  warnings: string;
+  /** A list since Core v28 (a single string before). */
+  warnings: string[] | string;
 }
 
 export interface NetworkDetails {
