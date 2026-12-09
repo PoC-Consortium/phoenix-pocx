@@ -44,6 +44,7 @@ mining = [
     "dep:pocx_plotter_v2",
     "dep:pocx_address",
     "dep:pocx_aggregator",
+    "dep:cl3",
 ]
 wallet = [
     "dep:params-btcx",
@@ -96,6 +97,10 @@ tokio = { version = "1", features = ["full"] }
 # PoCX mining libraries (gated by the `mining` feature)
 pocx_miner = { version = "1.0.5", optional = true }
 pocx_plotter_v2 = { version = "1.0.5", features = ["opencl"], optional = true }
+# Held back (not used directly): cl3 0.13.2 moves to dlopen2 0.9.0, which does
+# not compile for Android (it uses once_cell there without depending on it).
+# Drop this pin once dlopen2 is fixed upstream.
+cl3 = { version = "=0.13.1", optional = true }
 pocx_address = { version = "1.0.5", optional = true }
 pocx_aggregator = { version = "1.0.5", optional = true }
 
