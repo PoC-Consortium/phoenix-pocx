@@ -466,14 +466,8 @@ export class WalletManagerService {
         if (scan.importLegacy) {
           // INACTIVE: spendable and watched, but never handing out
           // addresses — legacy coins migrate to the BTCX branch as change.
-          // On test networks the legacy set repeats the current branch
-          // (coin type 1). Importing those again as inactive would
-          // DEACTIVATE the wallet's own receive/change descriptors and
-          // leave it without keys for new addresses — keep the true extras.
-          const current = new Set(pocxSet.descriptors.map(d => d.descriptor));
           legacyEntries = this.descriptorService
             .formatForImport(legacySet)
-            .filter(entry => !current.has(entry.desc))
             .map(entry => ({ ...entry, active: false }));
         }
       }
@@ -550,13 +544,19 @@ export class WalletManagerService {
 
       // The "current" coin type is per-network (mainnet: BTCX; testnet/
       // regtest: 1'). A UTXO on the current branch is not legacy.
-      const currentCoinType = this.nodeService.network() === 'mainnet' ? BTCX_COIN_TYPE : 1;
+      // "Current" is exactly the set of branches this wallet is created
+      // on; everything else that holds coins is legacy.
+      const currentBranches = new Set(
+        pocxSet.descriptors
+          .map(d => parseBranchFromDescriptor(d.descriptor)?.label)
+          .filter((label): label is string => !!label)
+      );
       const legacy = new Set<string>();
       const pocx = new Set<string>();
       for (const unspent of result.unspents) {
         const branch = parseBranchFromDescriptor(unspent.desc);
         if (!branch) continue;
-        (branch.coinType === currentCoinType ? pocx : legacy).add(branch.label);
+        (currentBranches.has(branch.label) ? pocx : legacy).add(branch.label);
       }
       return {
         importLegacy: legacy.size > 0,

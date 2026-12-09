@@ -144,6 +144,18 @@ describe('Wallet lifecycle (Core)', () => {
     expect(info.hdkeypath).toContain('84h/1h/');
   });
 
+  it('WAL-05c on a test network the current branch is never part of the legacy set', () => {
+    const mnemonic = ctx.descriptors.generateMnemonic(128);
+    const current = ctx.descriptors.generateNewWalletDescriptors(mnemonic, { isTestnet: true });
+    const legacy = ctx.descriptors.generateLegacyRestoreDescriptors(mnemonic, { isTestnet: true });
+    // Current = 84'/1' + 86'/1'; legacy = coin type 0' only. An overlap would
+    // re-import the wallet's own descriptors as inactive.
+    expect(current.descriptors.every(d => d.descriptor.includes('h/1h/0h]'))).toBeTrue();
+    expect(legacy.descriptors.every(d => d.descriptor.includes('h/0h/0h]'))).toBeTrue();
+    const currentSet = new Set(current.descriptors.map(d => d.descriptor));
+    expect(legacy.descriptors.some(d => currentSet.has(d.descriptor))).toBeFalse();
+  });
+
   it('WAL-06 restoring an unused seed reports a fresh wallet', async () => {
     const result = await ctx.walletManager.createWalletFromMnemonic({
       walletName: uniqueName('fresh'),

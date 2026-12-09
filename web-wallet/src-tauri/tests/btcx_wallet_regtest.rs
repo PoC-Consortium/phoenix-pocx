@@ -2497,3 +2497,69 @@ fn regtest_mirror_electrum_failover() {
     std::env::remove_var("PACT_DISABLE_KEYRING");
     println!("mirror SYNC failover: OK");
 }
+
+/// WAL-05b mirror: the legacy (v30, coin type 0') branch is probed on test
+/// networks too, so the migration path is testable off mainnet and both
+/// backends scan the same legacy set. Coins sent to `84'/0'` of a seed are
+/// found by a restore, reported as a legacy-branch hit and placed in a
+/// legacy pocket next to the current-branch wallet.
+#[test]
+#[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
+fn regtest_mirror_restore_finds_legacy_coin_type_0() {
+    use phoenix_pocx_lib::btcx_wallet::manager::candidate_spks;
+
+    // A throwaway wallet only to mint a mnemonic.
+    let donor = fresh_wallet("legacy-donor");
+    let mnemonic = donor.mnemonic.clone();
+    donor.state.close_runtime();
+
+    let legacy = DescriptorPolicy {
+        kind: DescriptorKindCfg::Bip84,
+        coin_type: 0,
+    };
+    let seed = keys_btcx::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
+    let spk = candidate_spks(&seed, legacy, 0, 1).unwrap().remove(0);
+    let decoded = rpc(
+        None,
+        "decodescript",
+        serde_json::json!([spk.to_hex_string()]),
+    );
+    let address = decoded["address"].as_str().expect("address").to_string();
+    fund_and_mine(&address, 0.4);
+    std::thread::sleep(Duration::from_secs(4)); // electrs indexes the block
+
+    let data = tempfile::tempdir().unwrap();
+    std::env::set_var("PHOENIX_DATA_DIR", data.path());
+    let state = phoenix_pocx_lib::btcx_wallet::create_btcx_wallet_state();
+    state
+        .update_config(|c| {
+            c.network = WalletNetwork::Regtest;
+            c.set_servers(WalletNetwork::Regtest, vec![electrum_url().to_string()]);
+        })
+        .unwrap();
+    let restored = restore_wallet_impl(&state, None, &mnemonic, None, "", Some("old".into()), None)
+        .expect("restore");
+    assert!(!restored.fresh);
+    assert_eq!(
+        restored.hits.iter().map(|h| h.policy).collect::<Vec<_>>(),
+        vec![legacy],
+        "only the legacy branch holds history"
+    );
+    // The wallet itself opens on the CURRENT branch (84'/1'); the legacy
+    // coins sit in a spend-only pocket of the same group.
+    assert_eq!(restored.selected.coin_type, 1);
+    let config = state.get_config();
+    let pocket = config
+        .wallet_names(WalletNetwork::Regtest)
+        .into_iter()
+        .find(|n| {
+            config
+                .wallet_meta(WalletNetwork::Regtest, n)
+                .is_some_and(|m| m.policy == legacy)
+        })
+        .expect("a legacy pocket was created");
+    assert_eq!(config.group_of(WalletNetwork::Regtest, &pocket), "old");
+    select_wallet_impl(&state, None, &pocket).expect("open the legacy pocket");
+    wait_for_balance(&state, 40_000_000, "legacy coins in the pocket");
+    state.close_runtime();
+}
