@@ -1,15 +1,15 @@
 {
   "bitcoind": {
     "repo": "PoC-Consortium/bitcoin",
-    "tag": "v31.3-pocx",
+    "tag": "v31.3.1-pocx",
     "assets": {
       "windows-x86_64": {
-        "name": "bitcoin-31.3-pocx-win64.zip",
-        "sha256": "f2303b8e1f03adf5504b79a7ffdfa234628dfd95d82592c7a07435ed1d4b5f66"
+        "name": "bitcoin-31.3.1-pocx-win64.zip",
+        "sha256": "17d8dcddca2fd6478cf4787f8f13106fd585064e252706a697d35ccd272b5b16"
       },
       "linux-x86_64": {
-        "name": "bitcoin-31.3-pocx-x86_64-linux-gnu.tar.gz",
-        "sha256": "4e55e96068e06be773c98cc57432a6d90cf0642544c7951c3354499b2e0de171"
+        "name": "bitcoin-31.3.1-pocx-x86_64-linux-gnu.tar.gz",
+        "sha256": "a8df664c853bc8c6c660b94cd6908ccec46e863dd131c8dcca8a2c42de3ba506"
       }
     }
   },
