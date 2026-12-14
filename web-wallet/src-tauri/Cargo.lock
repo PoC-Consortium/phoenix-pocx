@@ -4362,7 +4362,7 @@ dependencies = [
 
 [[package]]
 name = "phoenix-pocx"
-version = "2.5.0"
+version = "2.5.1"
 dependencies = [
  "anyhow",
  "bdk_wallet",
