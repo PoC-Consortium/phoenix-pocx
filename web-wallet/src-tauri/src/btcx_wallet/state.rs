@@ -15,14 +15,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bdk_wallet::KeychainKind;
-use electrum_btcx::{
+use chain_electrum::{
     ChainMismatch, ElectrumBackend, ElectrumPool, SyncWorker, WalletEntry, WalletHandle, STOP_GAP,
 };
-use keys_btcx::WalletSeed;
-use params_btcx::params::ChainParams;
+use chain_keys::WalletSeed;
+use chain_params::ChainParams;
+use chain_wallet::BdkWalletBackend;
 use seedstore::SeedStore;
 use tauri::Emitter;
-use wallet_btcx::BdkWalletBackend;
 
 use super::config::{BtcxWalletConfig, DescriptorPolicy, WalletNetwork, WalletSourceCfg, COIN_ID};
 use super::descstore::DescStore;
@@ -135,7 +135,8 @@ pub type SharedBtcxWalletState = Arc<BtcxWalletState>;
 pub fn create_btcx_wallet_state() -> SharedBtcxWalletState {
     // Electrum TLS certificate pins live with the wallet data (not in the
     // crate's default `~/.pact/tls-pins`).
-    electrum_btcx::backend::set_tls_pin_dir(BtcxWalletConfig::wallet_dir().join("tls-pins"));
+    chain_electrum::backend::set_tls_pin_dir(BtcxWalletConfig::wallet_dir().join("tls-pins"));
+    chain_electrum::backend::set_client_name("phoenix");
     let mut config = BtcxWalletConfig::load();
     match config.migrate_legacy_layout() {
         Ok(true) => {
@@ -342,7 +343,7 @@ impl BtcxWalletState {
 
         // The worker gets its OWN connection to the home server (never the
         // pooled one) so each socket has exactly one caller domain — see
-        // wallet_btcx::WalletManager::ensure_worker.
+        // chain_wallet::WalletManager::ensure_worker.
         let worker_chain = Arc::new(
             ElectrumBackend::new(params, &home_url)
                 .map_err(|e| format!("Failed to set up Electrum connection: {e:#}"))?,
@@ -544,7 +545,7 @@ impl BtcxWalletState {
         );
         let worker = SyncWorker::spawn(COIN_ID, worker_chain, &handle);
         worker.poke();
-        let synced = worker.wait_first_sync(electrum_btcx::FIRST_SYNC_WAIT);
+        let synced = worker.wait_first_sync(chain_electrum::FIRST_SYNC_WAIT);
         worker.shutdown();
         // Same straggler hazard as close_runtime: the one-shot worker may
         // outlive this call while blocked in a connect.
@@ -853,7 +854,7 @@ impl BtcxWalletState {
             rt.worker.clone()
         };
         worker.poke();
-        if !worker.wait_first_sync(electrum_btcx::FIRST_SYNC_WAIT) {
+        if !worker.wait_first_sync(chain_electrum::FIRST_SYNC_WAIT) {
             return Err(
                 "The wallet has not completed its first chain sync yet — check that the \
                  Electrum server is reachable, then retry"
@@ -965,8 +966,8 @@ struct SyncEvent {
 /// healthy/connecting; when it is down, a healthy view downgrades to
 /// `degraded` instead of `down`.
 pub fn overall_health(home_url: &str, view_urls: &[String]) -> &'static str {
-    use electrum_btcx::HealthState;
-    let state = |url: &str| electrum_btcx::server_health(COIN_ID, url).state();
+    use chain_electrum::HealthState;
+    let state = |url: &str| chain_electrum::server_health(COIN_ID, url).state();
     match state(home_url) {
         HealthState::Healthy => "healthy",
         HealthState::Untested => "connecting",

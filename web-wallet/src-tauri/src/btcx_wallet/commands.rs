@@ -7,10 +7,10 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 
-use electrum_btcx::{SendFee, WalletEntry};
-use keys_btcx::WalletSeed;
+use chain_electrum::{SendFee, WalletEntry};
+use chain_keys::WalletSeed;
+use chain_wallet::WalletTxInfo;
 use seedstore::SeedStore;
-use wallet_btcx::WalletTxInfo;
 
 use super::config::{
     self, BtcxWalletConfig, DescriptorKindCfg, DescriptorPolicy, WalletMeta, WalletNetwork,
@@ -889,7 +889,7 @@ pub fn import_descriptor_wallet_impl(
         kind: parsed.kind,
         // Informational: the parsed coin type when the derivation path
         // carries one, else the BTCX default. Gating reads `kind` only.
-        coin_type: parsed.coin_type.unwrap_or(keys_btcx::COIN_BTCX),
+        coin_type: parsed.coin_type.unwrap_or(params_btcx::COIN_BTCX),
     };
     state.update_config(|c| {
         c.set_active_wallet(network, &name);
@@ -2542,11 +2542,12 @@ pub fn btcx_wallet_utxos(
 #[tauri::command]
 pub fn btcx_electrum_health(
     state: State<'_, SharedBtcxWalletState>,
-) -> Result<Vec<electrum_btcx::HealthSnapshot>, String> {
+) -> Result<Vec<chain_electrum::HealthSnapshot>, String> {
     let config = state.get_config();
     let servers = config.servers();
     let urls: Vec<&str> = servers.iter().map(String::as_str).collect();
-    let mut snapshots = electrum_btcx::server_health::coin_snapshots(super::config::COIN_ID, &urls);
+    let mut snapshots =
+        chain_electrum::server_health::coin_snapshots(super::config::COIN_ID, &urls);
     let runtime_urls = state.runtime_urls();
     for snapshot in &mut snapshots {
         snapshot.role = Some(match &runtime_urls {
@@ -2570,7 +2571,7 @@ pub fn btcx_electrum_forget_pin(url: String) -> Result<bool, String> {
 /// Seam behind [`btcx_electrum_forget_pin`].
 pub fn electrum_forget_pin_impl(url: &str) -> Result<bool, String> {
     let report =
-        electrum_btcx::backend::manage_tls_pin(url.trim(), true).map_err(|e| format!("{e:#}"))?;
+        chain_electrum::backend::manage_tls_pin(url.trim(), true).map_err(|e| format!("{e:#}"))?;
     Ok(!report["fingerprint"].is_null())
 }
 
@@ -2598,7 +2599,7 @@ pub async fn btcx_electrum_probe(
     blocking(move || {
         let network = network.unwrap_or_else(|| state.get_config().network);
         let params = network.params();
-        let backend = electrum_btcx::ElectrumBackend::new(params, url.trim())
+        let backend = chain_electrum::ElectrumBackend::new(params, url.trim())
             .map_err(|e| format!("{e:#}"))?;
         let started = std::time::Instant::now();
         let (height, _) = backend
@@ -2795,7 +2796,7 @@ mod tests {
 
         let err = ensure_segwit_wallet(DescriptorPolicy {
             kind: DescriptorKindCfg::Bip86,
-            coin_type: keys_btcx::COIN_BTCX,
+            coin_type: params_btcx::COIN_BTCX,
         })
         .unwrap_err();
         assert!(err.contains("segwit-v0"), "{err}");
@@ -3300,7 +3301,7 @@ mod tests {
         // gets the per-asset BTCX coin type, testnet/regtest the shared
         // SLIP-44 testnet coin type 1'.
         for (network, expected) in [
-            (WalletNetwork::Mainnet, keys_btcx::COIN_BTCX),
+            (WalletNetwork::Mainnet, params_btcx::COIN_BTCX),
             (WalletNetwork::Testnet, 1u32),
             (WalletNetwork::Regtest, 1u32),
         ] {

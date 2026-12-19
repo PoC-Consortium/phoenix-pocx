@@ -975,6 +975,63 @@ dependencies = [
 ]
 
 [[package]]
+name = "chain-electrum"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
+dependencies = [
+ "anyhow",
+ "bdk_wallet",
+ "bitcoin",
+ "chain-params",
+ "electrum-client",
+ "hex",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "webpki-roots",
+ "x509-parser",
+]
+
+[[package]]
+name = "chain-keys"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
+dependencies = [
+ "anyhow",
+ "bip39",
+ "bitcoin",
+]
+
+[[package]]
+name = "chain-params"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
+dependencies = [
+ "anyhow",
+ "bech32 0.12.0",
+ "bitcoin",
+ "hex",
+ "serde",
+]
+
+[[package]]
+name = "chain-wallet"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
+dependencies = [
+ "anyhow",
+ "bdk_wallet",
+ "bech32 0.12.0",
+ "bitcoin",
+ "chain-electrum",
+ "chain-keys",
+ "chain-params",
+ "hex",
+ "serde",
+]
+
+[[package]]
 name = "chrono"
 version = "0.4.45"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1743,25 +1800,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 dependencies = [
  "serde",
-]
-
-[[package]]
-name = "electrum-btcx"
-version = "0.2.0"
-source = "git+https://github.com/PoC-Consortium/btcx?rev=c82cd06aaf62008d529e38c9d5f4bcce7097eb82#c82cd06aaf62008d529e38c9d5f4bcce7097eb82"
-dependencies = [
- "anyhow",
- "bdk_wallet",
- "bitcoin",
- "electrum-client",
- "hex",
- "params-btcx",
- "rustls",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "webpki-roots",
- "x509-parser",
 ]
 
 [[package]]
@@ -3283,16 +3321,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "keys-btcx"
-version = "0.2.0"
-source = "git+https://github.com/PoC-Consortium/btcx?rev=c82cd06aaf62008d529e38c9d5f4bcce7097eb82#c82cd06aaf62008d529e38c9d5f4bcce7097eb82"
-dependencies = [
- "anyhow",
- "bip39",
- "bitcoin",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4207,16 +4235,10 @@ dependencies = [
 
 [[package]]
 name = "params-btcx"
-version = "0.2.0"
-source = "git+https://github.com/PoC-Consortium/btcx?rev=c82cd06aaf62008d529e38c9d5f4bcce7097eb82#c82cd06aaf62008d529e38c9d5f4bcce7097eb82"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
 dependencies = [
- "anyhow",
- "bech32 0.12.0",
- "bitcoin",
- "hex",
- "keys-btcx",
- "serde",
- "toml",
+ "chain-params",
 ]
 
 [[package]]
@@ -4369,16 +4391,18 @@ dependencies = [
  "bech32 0.11.1",
  "bitcoin",
  "chacha20poly1305 0.10.1",
+ "chain-electrum",
+ "chain-keys",
+ "chain-params",
+ "chain-wallet",
  "cl3",
  "dirs 6.0.0",
- "electrum-btcx",
  "embed-resource",
  "flate2",
  "fs4",
  "futures-util",
  "hex",
  "is_elevated",
- "keys-btcx",
  "libc",
  "log",
  "log4rs",
@@ -4410,7 +4434,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "unicode-normalization",
- "wallet-btcx",
  "windows-sys 0.59.0",
  "zip",
 ]
@@ -5468,8 +5491,8 @@ dependencies = [
 
 [[package]]
 name = "seedstore"
-version = "0.2.0"
-source = "git+https://github.com/PoC-Consortium/btcx?rev=c82cd06aaf62008d529e38c9d5f4bcce7097eb82#c82cd06aaf62008d529e38c9d5f4bcce7097eb82"
+version = "0.3.0"
+source = "git+https://github.com/PoC-Consortium/btcx?rev=b359bbe887b16dfe50947ed40c545cc05dc1eecf#b359bbe887b16dfe50947ed40c545cc05dc1eecf"
 dependencies = [
  "anyhow",
  "bip39",
@@ -7301,22 +7324,6 @@ checksum = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"
 dependencies = [
  "same-file",
  "winapi-util",
-]
-
-[[package]]
-name = "wallet-btcx"
-version = "0.2.0"
-source = "git+https://github.com/PoC-Consortium/btcx?rev=c82cd06aaf62008d529e38c9d5f4bcce7097eb82#c82cd06aaf62008d529e38c9d5f4bcce7097eb82"
-dependencies = [
- "anyhow",
- "bdk_wallet",
- "bech32 0.12.0",
- "bitcoin",
- "electrum-btcx",
- "hex",
- "keys-btcx",
- "params-btcx",
- "serde",
 ]
 
 [[package]]

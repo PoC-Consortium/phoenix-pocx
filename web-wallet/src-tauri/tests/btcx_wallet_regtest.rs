@@ -191,7 +191,7 @@ fn mine_block(miner_addr: &str) {
 #[test]
 #[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
 fn regtest_end_to_end() {
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
     let dir = tempfile::tempdir().unwrap();
 
     // 1. Fresh seed (never-plaintext at rest) → wallet seed → bdk wallet.
@@ -200,7 +200,7 @@ fn regtest_end_to_end() {
     let mut store = seedstore::SeedStore::open(dir.path(), None).unwrap();
     let mnemonic = store.create_seed(None, 24).unwrap();
     assert_eq!(mnemonic.split_whitespace().count(), 24);
-    let seed = keys_btcx::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
+    let seed = chain_keys::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
 
     let db = dir
         .path()
@@ -211,11 +211,11 @@ fn regtest_end_to_end() {
 
     // Pooled-style chain connection for the backend, a private one for the
     // worker — the same split the app runtime uses.
-    let chain = Arc::new(electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap());
+    let chain = Arc::new(chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap());
     let worker_chain =
-        Arc::new(electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap());
-    let worker = electrum_btcx::SyncWorker::spawn("btcx", worker_chain, &handle);
-    let backend = wallet_btcx::BdkWalletBackend::new(
+        Arc::new(chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap());
+    let worker = chain_electrum::SyncWorker::spawn("btcx", worker_chain, &handle);
+    let backend = chain_wallet::BdkWalletBackend::new(
         params,
         chain,
         Vec::new(),
@@ -277,7 +277,7 @@ fn regtest_end_to_end() {
         .wallet_send(
             &miner_addr,
             10_000_000,
-            electrum_btcx::SendFee::RatePerKvb(2000),
+            chain_electrum::SendFee::RatePerKvb(2000),
         )
         .unwrap();
     assert_eq!(spend_txid.len(), 64, "txid: {spend_txid}");
@@ -339,7 +339,7 @@ fn regtest_end_to_end() {
     //    and the balance must hit zero; the sweep has no change output and
     //    still resolves the counterparty as its display address.
     let sweep_txid = backend
-        .wallet_send_all(&miner_addr, electrum_btcx::SendFee::RatePerKvb(2000))
+        .wallet_send_all(&miner_addr, chain_electrum::SendFee::RatePerKvb(2000))
         .unwrap();
     assert_eq!(sweep_txid.len(), 64, "sweep txid: {sweep_txid}");
     mine_block(&miner_addr);
@@ -385,16 +385,16 @@ fn regtest_end_to_end() {
 #[test]
 #[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
 fn regtest_restore_probe_selects_funded_branch() {
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
     let dir = tempfile::tempdir().unwrap();
 
     // 12 words on purpose: restore must keep accepting 12-word seeds even
     // though create now defaults to 24.
     let mut store = seedstore::SeedStore::open(dir.path(), None).unwrap();
     let mnemonic = store.create_seed(None, 12).unwrap();
-    let seed = keys_btcx::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
+    let seed = chain_keys::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
 
-    let chain = electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap();
+    let chain = chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap();
 
     // 1. Brand-new seed: no branch has history — the probe must say so
     //    honestly and the selection must fall back to the fresh default.
@@ -416,7 +416,7 @@ fn regtest_restore_probe_selects_funded_branch() {
     //    wallet (bech32m address with the regtest BTCX HRP).
     let funded_policy = DescriptorPolicy {
         kind: DescriptorKindCfg::Bip86,
-        coin_type: keys_btcx::COIN_BTCX,
+        coin_type: params_btcx::COIN_BTCX,
     };
     let spk = candidate_spks(&seed, funded_policy, 0, 1).unwrap()[0].clone();
     let output_key =
@@ -499,11 +499,11 @@ fn regtest_restore_probe_selects_funded_branch() {
 #[test]
 #[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
 fn regtest_verify_chain_runs_on_home_and_restore() {
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
 
     // 1. A direct backend against the real electrs must verify: the genesis
     //    hashes match and the server is not pruned.
-    let chain = electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap();
+    let chain = chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap();
     chain
         .verify_chain()
         .expect("healthy regtest electrs must verify (right genesis, unpruned)");
@@ -559,7 +559,7 @@ fn regtest_verify_chain_runs_on_home_and_restore() {
 
 /// The wallet's copy of `txid` (for the display-address helper, which
 /// reads the outputs off the transaction itself).
-fn tx_of(entry: &electrum_btcx::WalletEntry, txid: &str) -> bitcoin::Transaction {
+fn tx_of(entry: &chain_electrum::WalletEntry, txid: &str) -> bitcoin::Transaction {
     let txid: bitcoin::Txid = txid.parse().unwrap();
     entry
         .wallet
@@ -782,13 +782,13 @@ fn regtest_named_dual_kind_wallets() {
 fn regtest_current_address_stable_until_used_or_new() {
     use phoenix_pocx_lib::btcx_wallet::config::WalletNetwork;
 
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
     let dir = tempfile::tempdir().unwrap();
 
     // Fresh seed → open wallet, same skeleton as regtest_end_to_end.
     let mut store = seedstore::SeedStore::open(dir.path(), None).unwrap();
     let mnemonic = store.create_seed(None, 24).unwrap();
-    let seed = keys_btcx::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
+    let seed = chain_keys::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
     let db = dir
         .path()
         .join("regtest")
@@ -796,11 +796,11 @@ fn regtest_current_address_stable_until_used_or_new() {
         .join("btcx.sqlite");
     let handle = open_wallet(&db, params, &seed, DescriptorPolicy::default()).unwrap();
 
-    let chain = Arc::new(electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap());
+    let chain = Arc::new(chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap());
     let worker_chain =
-        Arc::new(electrum_btcx::ElectrumBackend::new(params, electrum_url()).unwrap());
-    let worker = electrum_btcx::SyncWorker::spawn("btcx", worker_chain, &handle);
-    let backend = wallet_btcx::BdkWalletBackend::new(
+        Arc::new(chain_electrum::ElectrumBackend::new(params, electrum_url()).unwrap());
+    let worker = chain_electrum::SyncWorker::spawn("btcx", worker_chain, &handle);
+    let backend = chain_wallet::BdkWalletBackend::new(
         params,
         chain,
         Vec::new(),
@@ -963,7 +963,7 @@ fn regtest_import_descriptor_wallet() {
         .wallet_send(
             &miner_addr,
             10_000_000,
-            electrum_btcx::SendFee::RatePerKvb(2000),
+            chain_electrum::SendFee::RatePerKvb(2000),
         )
         .expect("send from the imported wallet");
     assert_eq!(spend_txid.len(), 64, "txid: {spend_txid}");
@@ -1041,7 +1041,7 @@ fn regtest_import_descriptor_wallet() {
 #[test]
 #[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
 fn regtest_import_wif_single_address_wallet() {
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
     let dir = tempfile::tempdir().unwrap();
     std::env::set_var("PHOENIX_DATA_DIR", dir.path());
     // Never touch the developer's real OS keychain from a test.
@@ -1129,7 +1129,7 @@ fn regtest_import_wif_single_address_wallet() {
         .wallet_send(
             &miner_addr,
             10_000_000,
-            electrum_btcx::SendFee::RatePerKvb(2000),
+            chain_electrum::SendFee::RatePerKvb(2000),
         )
         .expect("send from the WIF wallet");
     println!("WIF wallet sent 0.1 BTCX back to the miner: {spend_txid}");
@@ -1203,7 +1203,7 @@ fn regtest_import_wif_single_address_wallet() {
 #[test]
 #[ignore = "needs a running regtest bitcoind (127.0.0.1:18443) + electrs (127.0.0.1:60401)"]
 fn regtest_chain_only_broadcast() {
-    let params = &params_btcx::params::BTCX_REGTEST;
+    let params = &params_btcx::BTCX_REGTEST;
 
     // Build a signed-but-unbroadcast spend with the node's miner wallet:
     // walletcreatefundedpsbt + walletprocesspsbt + finalizepsbt yields the
@@ -1338,7 +1338,7 @@ fn regtest_transactions_limit_offset_pagination() {
             .wallet_send(
                 &miner_addr,
                 100_000,
-                electrum_btcx::SendFee::RatePerKvb(2000),
+                chain_electrum::SendFee::RatePerKvb(2000),
             )
             .unwrap_or_else(|e| panic!("send #{}: {e:#}", i + 1));
         assert_eq!(txid.len(), 64);
@@ -2109,7 +2109,11 @@ fn regtest_mirror_rbf_bump() {
     let miner = miner_address();
 
     let original = backend
-        .wallet_send(&miner, 20_000_000, electrum_btcx::SendFee::RatePerKvb(2000))
+        .wallet_send(
+            &miner,
+            20_000_000,
+            chain_electrum::SendFee::RatePerKvb(2000),
+        )
         .expect("send");
     wait_in_mempool(&original);
     let (original_fee, _) = node_mempool_fee(&original);
@@ -2208,7 +2212,7 @@ fn regtest_mirror_receive_and_refused_sends() {
 
     // Refused sends.
     let miner = miner_address();
-    let fee = electrum_btcx::SendFee::RatePerKvb(2000);
+    let fee = chain_electrum::SendFee::RatePerKvb(2000);
     let too_much = backend.wallet_send(&miner, 60_000_000, fee);
     println!("more than the balance → {too_much:?}");
     assert!(too_much.is_err());
@@ -2482,7 +2486,11 @@ fn regtest_mirror_electrum_failover() {
 
     let miner = miner_address();
     let txid = backend
-        .wallet_send(&miner, 10_000_000, electrum_btcx::SendFee::RatePerKvb(2000))
+        .wallet_send(
+            &miner,
+            10_000_000,
+            chain_electrum::SendFee::RatePerKvb(2000),
+        )
         .expect("send through the fallback server");
     wait_in_mempool(&txid);
     let (fee, _) = node_mempool_fee(&txid);
@@ -2517,7 +2525,7 @@ fn regtest_mirror_restore_finds_legacy_coin_type_0() {
         kind: DescriptorKindCfg::Bip84,
         coin_type: 0,
     };
-    let seed = keys_btcx::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
+    let seed = chain_keys::WalletSeed::from_mnemonic(&mnemonic, "").unwrap();
     let spk = candidate_spks(&seed, legacy, 0, 1).unwrap().remove(0);
     let decoded = rpc(
         None,

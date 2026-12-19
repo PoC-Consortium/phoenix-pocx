@@ -552,7 +552,7 @@ pub fn parse_import(input: &str, network: WalletNetwork) -> Result<ParsedImport,
 mod tests {
     use super::*;
     use bitcoin::bip32::Xpriv;
-    use keys_btcx::COIN_BTCX;
+    use params_btcx::COIN_BTCX;
 
     /// Deterministic test master keys (NOT real wallets).
     fn master(network: NetworkKind) -> Xpriv {
@@ -560,7 +560,7 @@ mod tests {
     }
 
     /// Account-level key at `m/purpose'/coin'/0'` with full origin, the
-    /// shape `keys_btcx::WalletSeed::wallet_descriptors` (and Bitcoin
+    /// shape `chain_keys::WalletSeed::wallet_descriptors` (and Bitcoin
     /// Core's `listdescriptors true`) emits.
     fn account_desc(
         network: NetworkKind,
@@ -721,17 +721,17 @@ mod tests {
     }
 
     #[test]
-    fn keys_btcx_descriptors_import_as_their_own_branch() {
+    fn chain_keys_descriptors_import_as_their_own_branch() {
         // The pair our own seed stack derives must round-trip through the
         // import parser (xprv serialization → mainnet).
-        let seed = keys_btcx::WalletSeed::from_mnemonic(
+        let seed = chain_keys::WalletSeed::from_mnemonic(
             "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon \
              abandon about",
             "",
         )
         .unwrap();
         let (external, internal) = seed
-            .wallet_descriptors(keys_btcx::DescriptorKind::Bip84, COIN_BTCX)
+            .wallet_descriptors(chain_keys::DescriptorKind::Bip84, COIN_BTCX)
             .unwrap();
         let parsed = parse_import(&external, WalletNetwork::Mainnet).unwrap();
         assert_eq!(

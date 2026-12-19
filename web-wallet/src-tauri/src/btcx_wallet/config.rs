@@ -3,7 +3,8 @@
 //! Persisted to `btcx_wallet_config.json` in the app data dir, mirroring
 //! the node module's `NodeConfig` conventions.
 
-use params_btcx::params::{ChainParams, BTCX_MAINNET, BTCX_REGTEST, BTCX_TESTNET};
+use chain_params::ChainParams;
+use params_btcx::{BTCX_MAINNET, BTCX_REGTEST, BTCX_TESTNET};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
@@ -63,12 +64,12 @@ impl WalletNetwork {
     }
 
     /// BIP-32 coin type for NEW wallets on this network. Delegates to the
-    /// shared single source of truth (`params_btcx::registry::btcx_coin_type`)
+    /// shared single source of truth (`params_btcx::btcx_coin_type`)
     /// so Phoenix and Satchel can never drift: mainnet uses the registered
     /// per-asset BTCX coin type (`0x504F4358`, spec §4.1); testnet and regtest
     /// use the shared SLIP-44 testnet coin type (1').
     pub fn asset_coin_type(&self) -> u32 {
-        params_btcx::registry::btcx_coin_type(self.params().network)
+        params_btcx::btcx_coin_type(self.params().network)
     }
 
     /// The legacy (pre-v31) coin type probed for drainable history: coin
@@ -83,7 +84,7 @@ impl WalletNetwork {
 }
 
 /// Which standard single-key descriptor family a wallet derives —
-/// serde-friendly mirror of `keys_btcx::DescriptorKind`, plus the `Legacy`
+/// serde-friendly mirror of `chain_keys::DescriptorKind`, plus the `Legacy`
 /// script class only descriptor-IMPORTED wallets can carry.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "lowercase")]
@@ -102,10 +103,10 @@ pub enum DescriptorKindCfg {
 impl DescriptorKindCfg {
     /// The seed-derivation family, `None` for [`Self::Legacy`] — legacy
     /// wallets only exist as imported descriptors, never as a seed branch.
-    pub fn kind(self) -> Option<keys_btcx::DescriptorKind> {
+    pub fn kind(self) -> Option<chain_keys::DescriptorKind> {
         match self {
-            DescriptorKindCfg::Bip84 => Some(keys_btcx::DescriptorKind::Bip84),
-            DescriptorKindCfg::Bip86 => Some(keys_btcx::DescriptorKind::Bip86),
+            DescriptorKindCfg::Bip84 => Some(chain_keys::DescriptorKind::Bip84),
+            DescriptorKindCfg::Bip86 => Some(chain_keys::DescriptorKind::Bip86),
             DescriptorKindCfg::Legacy => None,
         }
     }
@@ -139,7 +140,7 @@ impl Default for DescriptorPolicy {
     fn default() -> Self {
         Self {
             kind: DescriptorKindCfg::Bip84,
-            coin_type: keys_btcx::COIN_BTCX,
+            coin_type: params_btcx::COIN_BTCX,
         }
     }
 }
@@ -848,7 +849,7 @@ mod tests {
         assert!(config.servers_for(WalletNetwork::Testnet).is_empty());
         assert!(config.servers_for(WalletNetwork::Regtest).is_empty());
         assert_eq!(config.policy(), DescriptorPolicy::default());
-        assert_eq!(config.policy().coin_type, keys_btcx::COIN_BTCX);
+        assert_eq!(config.policy().coin_type, params_btcx::COIN_BTCX);
         assert_eq!(config.policy().kind, DescriptorKindCfg::Bip84);
     }
 
@@ -1125,7 +1126,7 @@ mod tests {
         assert_eq!(DescriptorKindCfg::Legacy.kind(), None);
         assert_eq!(
             DescriptorKindCfg::Bip84.kind(),
-            Some(keys_btcx::DescriptorKind::Bip84)
+            Some(chain_keys::DescriptorKind::Bip84)
         );
     }
 

@@ -28,7 +28,7 @@ use bdk_wallet::{SignOptions, TxOrdering};
 use bitcoin::{Amount, Psbt, ScriptBuf, Sequence};
 use serde::{Deserialize, Serialize};
 
-use electrum_btcx::{SendFee, WalletEntry};
+use chain_electrum::{SendFee, WalletEntry};
 
 use super::config::WalletNetwork;
 use super::state::SharedBtcxWalletState;

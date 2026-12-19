@@ -3,14 +3,14 @@
 //!
 //! Purpose: settle empirically whether the desktop (TypeScript,
 //! `@scure/bip39` via `descriptor.service.ts`) and mobile/nodeless (Rust,
-//! `keys_btcx::WalletSeed` → bdk/BIP-84) derivations produce the SAME first
+//! `chain_keys::WalletSeed` → bdk/BIP-84) derivations produce the SAME first
 //! receive address for the same (mnemonic, BIP39 passphrase). The matching
 //! TypeScript test lives at
 //! `web-wallet/src/app/bitcoin/services/wallet/derivation-roundtrip.spec.ts`.
 //!
 //! This test reuses the ACTUAL production derivation helpers so it reflects
 //! real behavior — it does not hand-roll BIP-84:
-//!   - seed:    `keys_btcx::WalletSeed::from_mnemonic` (the exact call
+//!   - seed:    `chain_keys::WalletSeed::from_mnemonic` (the exact call
 //!              `create_wallet_impl` makes, keys-btcx lib.rs:55)
 //!   - spk #0:  `manager::candidate_spks` — the real restore-probe
 //!              derivation (`probe_all_branches`, manager.rs:362/230)
@@ -24,7 +24,8 @@
 //! Do NOT edit production logic to satisfy this test — it is measurement.
 
 use bdk_wallet::{KeychainKind, Wallet};
-use keys_btcx::{DescriptorKind, WalletSeed, COIN_BTCX};
+use chain_keys::{DescriptorKind, WalletSeed};
+use params_btcx::COIN_BTCX;
 
 use super::config::{DescriptorKindCfg, DescriptorPolicy, WalletNetwork};
 use super::manager::candidate_spks;
@@ -118,14 +119,14 @@ fn v0_seed_matches_canonical_bip39_vector() {
     eprintln!("V0 master xprv via canonical seed bytes:  {via_canonical}");
     assert_eq!(
         via_mnemonic, via_canonical,
-        "keys_btcx BIP39 seed derivation for an ASCII passphrase must match the canonical vector"
+        "chain_keys BIP39 seed derivation for an ASCII passphrase must match the canonical vector"
     );
     eprintln!("V0 SEED ASSERTION: PASS");
 }
 
 #[test]
 fn print_first_receive_addresses_for_p0_p1_p2() {
-    eprintln!("=== MOBILE (Rust keys_btcx → bdk/BIP-84) first receive addr, mainnet PoCX ===");
+    eprintln!("=== MOBILE (Rust chain_keys → bdk/BIP-84) first receive addr, mainnet PoCX ===");
     eprintln!("mnemonic (24w): {MNEMONIC_24}");
     for (label, pass) in PASSPHRASES {
         let via_spks = first_receive_addr_via_candidate_spks(MNEMONIC_24, pass);
