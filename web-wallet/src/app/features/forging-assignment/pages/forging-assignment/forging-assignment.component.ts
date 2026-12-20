@@ -773,7 +773,7 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
 
       :host-context(.dark-theme) {
         .card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .section-label {

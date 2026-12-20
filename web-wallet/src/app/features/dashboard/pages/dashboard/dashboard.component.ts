@@ -612,7 +612,7 @@ import { MiningService } from '../../../../mining/services';
       }
 
       :host-context(.dark-theme) .nodeless-state .state-card {
-        background: #424242;
+        background: #1c2126;
         color: white;
 
         .hint-text {

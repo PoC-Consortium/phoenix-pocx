@@ -1259,7 +1259,7 @@ const UTXO_PAGE_SIZE = 10;
       // Dark theme
       :host-context(.dark-theme) {
         .compose-card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .section-title,

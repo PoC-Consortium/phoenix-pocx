@@ -456,7 +456,7 @@ interface NavGroup {
 
         .main-content,
         .page-wrapper {
-          background: #303030;
+          background: #14171a;
         }
       }
     `,

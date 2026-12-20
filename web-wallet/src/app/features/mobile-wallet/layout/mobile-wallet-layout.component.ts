@@ -1065,7 +1065,7 @@ interface NavGroup {
       :host-context(.dark-theme) {
         .wallet-layout,
         .wallet-shell {
-          background: #303030;
+          background: #14171a;
         }
 
         /* Flat calm drawer (Satchel style) — no navy gradient. */
@@ -1076,7 +1076,7 @@ interface NavGroup {
 
         /* Dark surface with light text — the pre-gradient dark toolbar. */
         .wallet-toolbar {
-          background-color: #424242 !important;
+          background-color: #1c2126 !important;
           color: white !important;
         }
 

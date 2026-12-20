@@ -314,7 +314,7 @@ const ERROR_KEYS: Record<BtcxImportErrorCode, string> = {
 
       :host-context(.dark-theme) {
         .card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .hint-text {
