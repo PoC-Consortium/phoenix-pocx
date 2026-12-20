@@ -771,6 +771,62 @@ import { ElectrumServerListComponent } from '../../shared/components/electrum-se
           }
         }
       }
+
+      /* Dark theme — repaint the toolbar chrome. Status colours (green/
+         amber/red/blue) read fine on dark and are left untouched. */
+      :host-context(.dark-theme) {
+        .toolbar {
+          background-color: #1c2126 !important;
+          color: #d6dde3 !important;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .toolbar-content {
+          color: #d6dde3;
+        }
+
+        .toolbar-separator {
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        .secondary-text,
+        .pocket-item-balance {
+          color: rgba(255, 255, 255, 0.55);
+        }
+
+        .wallet-button .wallet-selector-content {
+          .wallet-icon {
+            color: rgba(255, 255, 255, 0.55);
+
+            &.has-wallet {
+              color: #d6dde3;
+            }
+          }
+
+          .wallet-name {
+            color: #d6dde3;
+          }
+        }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
+        }
+
+        .status-indicator mat-icon {
+          color: rgba(255, 255, 255, 0.3);
+
+          &.electrum-connecting {
+            color: rgba(255, 255, 255, 0.38);
+          }
+        }
+
+        @include bp.phone {
+          .wallet-button .wallet-icon.has-wallet {
+            color: rgba(255, 255, 255, 0.55);
+          }
+        }
+      }
     `,
   ],
 })

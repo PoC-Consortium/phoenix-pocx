@@ -732,6 +732,53 @@ interface CosignerEntry {
         padding-top: 16px;
         border-top: 1px solid rgba(0, 0, 0, 0.08);
       }
+
+      :host-context(.dark-theme) {
+        .create-wallet-container {
+          background: #14171a;
+        }
+
+        .info-text {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .policy-row .policy-of {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .procedure-box {
+          color: #d6dde3;
+        }
+
+        .section-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .key-box {
+          background: #20262c;
+          border: 1px solid #2c343b;
+        }
+
+        .cosigner-entry {
+          border: 1px solid #2c343b;
+
+          .cosigner-key {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .review-grid .review-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .preview-address .addr-index {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .step-actions {
+          border-top: 1px solid #2c343b;
+        }
+      }
     `,
   ],
 })

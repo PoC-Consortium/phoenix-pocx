@@ -39,6 +39,12 @@ import { RestoreWalletFlowComponent } from '../../../wallet-setup/restore-wallet
       app-restore-wallet-flow {
         flex: 1;
       }
+
+      :host-context(.dark-theme) {
+        .import-wallet-container {
+          background: #14171a;
+        }
+      }
     `,
   ],
 })

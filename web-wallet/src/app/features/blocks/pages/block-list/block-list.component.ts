@@ -513,6 +513,14 @@ import { PocxBlock, BLOCK_COUNT_OPTIONS } from '../../models/block.model';
             }
           }
         }
+
+        .loading-container {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-state {
+          color: rgba(255, 255, 255, 0.4);
+        }
       }
     `,
   ],

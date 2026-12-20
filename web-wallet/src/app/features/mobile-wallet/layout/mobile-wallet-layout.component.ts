@@ -1124,6 +1124,10 @@ interface NavGroup {
             color: #4caf50;
           }
         }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
+        }
       }
 
       /* Cap the language menu so its ~26 items fit below the toolbar trigger

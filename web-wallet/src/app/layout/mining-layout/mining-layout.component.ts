@@ -303,6 +303,14 @@ import { MobileNavComponent } from '../../shared/components/mobile-nav/mobile-na
         .toolbar-separator {
           background: rgba(255, 255, 255, 0.12);
         }
+
+        .status-indicator mat-icon {
+          color: rgba(255, 255, 255, 0.3);
+        }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
+        }
       }
 
       @include bp.phone {

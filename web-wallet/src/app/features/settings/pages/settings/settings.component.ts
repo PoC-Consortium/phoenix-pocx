@@ -1969,9 +1969,15 @@ function withListenPort(listenAddress: string, port: number): string {
       }
 
       /* Dark theme — this page hardcodes light surfaces, so repaint the
-         shared chrome (cards, titles, hints) for the dark scheme. Calm
-         raised surface (#1c2126) over the #14171a body set in styles.scss. */
+         page background, tab chrome and every card/surface across all tabs
+         for the dark scheme. Calm raised surface (#1c2126) over the #14171a
+         body set in styles.scss; the Material tab labels already pick up the
+         dark foreground, they were just sitting on a light page. */
       :host-context(.dark-theme) {
+        .settings-page {
+          background: #14171a;
+        }
+
         .config-section {
           background: #1c2126;
           border-color: #2c343b;
@@ -1983,6 +1989,26 @@ function withListenPort(listenAddress: string, port: number): string {
 
         .section-hint {
           color: rgba(255, 255, 255, 0.6);
+        }
+
+        .danger-actions,
+        .wif-import-section {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .node-status-card,
+        .debug-path,
+        .debug-system-info {
+          background: #20262c;
+        }
+
+        .test-result.success {
+          background: rgba(76, 175, 80, 0.14);
+        }
+
+        .test-result.error {
+          background: rgba(244, 67, 54, 0.14);
         }
       }
     `,

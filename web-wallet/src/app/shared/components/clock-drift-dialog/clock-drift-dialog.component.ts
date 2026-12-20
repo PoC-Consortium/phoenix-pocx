@@ -236,6 +236,41 @@ import {
       mat-dialog-actions button mat-spinner {
         margin-right: 6px;
       }
+
+      :host-context(.dark-theme) {
+        .muted {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .summary {
+          .drift-label {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .threshold-note {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .row .label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .samples-title {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .samples {
+          th,
+          td {
+            border-bottom: 1px solid #2c343b;
+          }
+
+          th {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+      }
     `,
   ],
 })

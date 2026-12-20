@@ -524,6 +524,15 @@ import { BlocksCacheService } from '../../services/blocks-cache.service';
           .tx-id {
             color: #90caf9;
           }
+
+          .tx-index {
+            color: rgba(255, 255, 255, 0.4);
+          }
+        }
+
+        .loading-container,
+        .error-container {
+          color: rgba(255, 255, 255, 0.6);
         }
       }
     `,

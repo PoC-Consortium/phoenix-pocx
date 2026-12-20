@@ -1586,6 +1586,64 @@ type PsbtView = 'start' | 'compose' | 'doc' | 'success';
         .soon-pill {
           background: #333;
         }
+
+        .section-aside,
+        .draft-meta,
+        .doc-meta,
+        .stat-key,
+        .io-meta,
+        .target-hint,
+        .pager-range,
+        .step-label,
+        .stat-value small {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .draft-chevron,
+        .io-index,
+        .drafts-empty,
+        .rename-button mat-icon {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .draft-row:hover {
+          background: rgba(255, 255, 255, 0.04);
+        }
+
+        .step-circle {
+          background: #20262c;
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .step-line {
+          background: #2c343b;
+        }
+
+        .io-pager {
+          border-top-color: #2c343b;
+        }
+
+        .badge.unsigned {
+          background: #20262c;
+        }
+
+        .target .radio {
+          border-color: #2c343b;
+        }
+
+        .tag.data {
+          background: rgba(126, 87, 194, 0.22);
+          color: #d1c4e9;
+        }
+
+        .broadcast-button:disabled {
+          background: rgba(255, 255, 255, 0.12) !important;
+          color: rgba(255, 255, 255, 0.38) !important;
+        }
+
+        .loading-overlay {
+          background: rgba(20, 23, 26, 0.6);
+        }
       }
 
       // ============ Responsive ============

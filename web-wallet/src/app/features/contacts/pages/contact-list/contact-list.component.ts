@@ -722,13 +722,26 @@ import {
           background: #424242;
         }
 
+        .form-card .form-title {
+          color: #d6dde3;
+        }
+
         .search-bar .search-field ::ng-deep .mat-mdc-text-field-wrapper {
           background: #424242;
+        }
+
+        .search-bar .search-field ::ng-deep .mat-icon {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .table-header {
           background: #333;
           border-color: #555;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .col-name .notes-glyph {
+          color: rgba(255, 255, 255, 0.4);
         }
 
         .table-row {

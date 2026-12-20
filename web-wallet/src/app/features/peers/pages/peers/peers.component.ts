@@ -526,6 +526,63 @@ type PeerRow = PeerInfo & { versionClass: string };
         mat-paginator {
           border-top-color: #555;
         }
+
+        .network-badge {
+          &.ipv4 {
+            background: rgba(33, 150, 243, 0.18);
+            color: #64b5f6;
+          }
+
+          &.ipv6 {
+            background: rgba(156, 39, 176, 0.18);
+            color: #ce93d8;
+          }
+
+          &.onion {
+            background: rgba(255, 152, 0, 0.18);
+            color: #ffb74d;
+          }
+
+          &.i2p {
+            background: rgba(76, 175, 80, 0.18);
+            color: #81c784;
+          }
+
+          &.cjdns {
+            background: rgba(233, 30, 99, 0.18);
+            color: #f48fb1;
+          }
+
+          &.not_publicly_routable {
+            background: #20262c;
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .chip {
+          background: #20262c;
+          color: #d6dde3;
+        }
+
+        .versionOk {
+          background: rgba(76, 175, 80, 0.18);
+          color: #81c784;
+        }
+
+        .versionLow {
+          background: rgba(244, 67, 54, 0.18);
+          color: #ef9a9a;
+        }
+
+        .connection-type {
+          background: rgba(76, 175, 80, 0.18);
+          color: #81c784;
+
+          &.inbound {
+            background: #20262c;
+            color: #d6dde3;
+          }
+        }
       }
 
       @include bp.tablet-down {

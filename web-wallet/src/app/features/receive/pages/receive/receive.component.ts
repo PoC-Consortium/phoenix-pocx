@@ -510,6 +510,14 @@ interface AddressInfo {
           color: #90caf9;
         }
 
+        .uri-value {
+          color: #64b5f6;
+        }
+
+        .loading-inline {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
         .optional-fields {
           border-top-color: #555;
         }

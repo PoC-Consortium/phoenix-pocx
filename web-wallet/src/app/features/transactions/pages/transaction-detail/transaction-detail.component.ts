@@ -968,10 +968,23 @@ type OutputReference =
 
       // Dark theme
       :host-context(.dark-theme) {
+        .loading-container,
+        .error-container {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
         .summary-card,
         .io-card,
         .details-card {
           background: #424242;
+        }
+
+        .io-section .io-card .section-title .count {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .io-section .io-item .io-details .io-coinbase {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .summary-header .txid-row .label,

@@ -642,6 +642,15 @@ import {
             }
           }
         }
+
+        .loading-container,
+        .error-container {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .io-row .io-index {
+          color: rgba(255, 255, 255, 0.4);
+        }
       }
     `,
   ],

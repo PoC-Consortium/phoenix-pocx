@@ -991,6 +991,32 @@ const SANE_PRESET_MAX_SAT_VB = 200;
           &.selected {
             background: rgba(25, 118, 210, 0.2);
           }
+
+          .fee-option {
+            .fee-label {
+              color: #d6dde3;
+            }
+
+            .fee-time {
+              color: rgba(255, 255, 255, 0.6);
+            }
+
+            .custom-icon {
+              color: rgba(255, 255, 255, 0.6);
+            }
+          }
+        }
+
+        .options-section .option-row .option-info .option-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .summary-grid .summary-row .summary-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .success-card .txid-label {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .balance-warning {

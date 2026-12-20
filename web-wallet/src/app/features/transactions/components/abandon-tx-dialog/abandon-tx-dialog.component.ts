@@ -181,6 +181,11 @@ export interface AbandonTxDialogResult {
         .warning-box {
           background: #4a3000;
         }
+
+        .description,
+        .info-row .label {
+          color: rgba(255, 255, 255, 0.6);
+        }
       }
     `,
   ],

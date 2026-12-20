@@ -85,6 +85,17 @@ import { ConfirmDialogComponent } from './shared/components/confirm-dialog/confi
         font-size: 16px;
         color: rgba(0, 0, 0, 0.6);
       }
+
+      :host-context(.dark-theme) {
+        .node-startup-overlay {
+          background: #1c2126;
+          color: #d6dde3;
+        }
+
+        .startup-text {
+          color: rgba(255, 255, 255, 0.6);
+        }
+      }
     `,
   ],
 })
