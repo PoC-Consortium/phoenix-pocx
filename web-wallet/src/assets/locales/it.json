@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Questa frase di recupero non corrisponde a questo portafoglio. Inserisci il seed esatto da cui è stato creato questo portafoglio.",
   "show_passphrase": "Mostra passphrase",
   "hide_passphrase": "Nascondi passphrase",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Aspetto",
+  "theme": "Tema",
+  "theme_hint": "Scegli l'aspetto di Phoenix.",
+  "theme_light": "Chiaro",
+  "theme_dark": "Scuro",
+  "theme_system": "Sistema"
 }

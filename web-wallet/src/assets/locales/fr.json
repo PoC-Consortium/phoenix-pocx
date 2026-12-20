@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Cette phrase de récupération ne correspond pas à ce portefeuille. Saisissez la graine exacte à partir de laquelle ce portefeuille a été créé.",
   "show_passphrase": "Afficher la phrase de passe",
   "hide_passphrase": "Masquer la phrase de passe",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Apparence",
+  "theme": "Thème",
+  "theme_hint": "Choisissez l'apparence de Phoenix.",
+  "theme_light": "Clair",
+  "theme_dark": "Sombre",
+  "theme_system": "Système"
 }

@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Ta fraza odzyskiwania nie pasuje do tego portfela. Wpisz dokładnie ten seed, z którego utworzono ten portfel.",
   "show_passphrase": "Pokaż hasło",
   "hide_passphrase": "Ukryj hasło",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Wygląd",
+  "theme": "Motyw",
+  "theme_hint": "Wybierz wygląd Phoenix.",
+  "theme_light": "Jasny",
+  "theme_dark": "Ciemny",
+  "theme_system": "Systemowy"
 }

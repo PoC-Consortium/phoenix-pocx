@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Tämä palautuslause ei vastaa tätä lompakkoa. Syötä täsmälleen se palautuslause, josta tämä lompakko luotiin.",
   "show_passphrase": "Näytä salasana",
   "hide_passphrase": "Piilota salasana",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Ulkoasu",
+  "theme": "Teema",
+  "theme_hint": "Valitse, miltä Phoenix näyttää.",
+  "theme_light": "Vaalea",
+  "theme_dark": "Tumma",
+  "theme_system": "Järjestelmä"
 }

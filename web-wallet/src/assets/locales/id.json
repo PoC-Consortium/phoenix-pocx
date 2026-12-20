@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Frasa pemulihan ini tidak cocok dengan dompet ini. Masukkan seed persis yang digunakan untuk membuat dompet ini.",
   "show_passphrase": "Tampilkan frasa sandi",
   "hide_passphrase": "Sembunyikan frasa sandi",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Tampilan",
+  "theme": "Tema",
+  "theme_hint": "Pilih tampilan Phoenix.",
+  "theme_light": "Terang",
+  "theme_dark": "Gelap",
+  "theme_system": "Sistem"
 }

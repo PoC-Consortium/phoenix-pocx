@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Această frază de recuperare nu se potrivește cu acest portofel. Introduceți exact seed-ul din care a fost creat acest portofel.",
   "show_passphrase": "Afișează parola",
   "hide_passphrase": "Ascunde parola",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Aspect",
+  "theme": "Temă",
+  "theme_hint": "Alege cum arată Phoenix.",
+  "theme_light": "Luminos",
+  "theme_dark": "Întunecat",
+  "theme_system": "Sistem"
 }

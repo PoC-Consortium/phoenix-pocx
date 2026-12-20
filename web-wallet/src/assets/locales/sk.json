@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Táto obnovovacia fráza nezodpovedá tejto peňaženke. Zadajte presný seed, z ktorého bola táto peňaženka vytvorená.",
   "show_passphrase": "Zobraziť heslo",
   "hide_passphrase": "Skryť heslo",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Vzhľad",
+  "theme": "Motív",
+  "theme_hint": "Vyberte, ako má Phoenix vyzerať.",
+  "theme_light": "Svetlý",
+  "theme_dark": "Tmavý",
+  "theme_system": "Systémový"
 }
