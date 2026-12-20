@@ -7,6 +7,7 @@ import {
   untracked,
   OnInit,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { DecimalPipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -446,6 +447,7 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
       </div>
     </ng-template>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

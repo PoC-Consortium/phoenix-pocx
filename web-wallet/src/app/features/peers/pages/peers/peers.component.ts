@@ -6,6 +6,7 @@ import {
   OnDestroy,
   ViewChild,
   AfterViewInit,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { Location } from '@angular/common';
@@ -183,6 +184,7 @@ type PeerRow = PeerInfo & { versionClass: string };
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

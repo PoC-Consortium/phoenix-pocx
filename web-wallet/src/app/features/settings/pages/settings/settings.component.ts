@@ -1,4 +1,12 @@
-import { Component, effect, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  signal,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -1146,6 +1154,7 @@ function withListenPort(listenAddress: string, port: number): string {
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

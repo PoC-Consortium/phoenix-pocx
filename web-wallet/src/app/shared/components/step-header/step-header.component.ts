@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * StepHeaderComponent renders the title + numbered-dot progress indicator
@@ -33,6 +33,7 @@ import { Component, Input } from '@angular/core';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

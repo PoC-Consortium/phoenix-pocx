@@ -1,4 +1,11 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -135,7 +142,7 @@ import {
                       } @else {
                         <span class="io-unknown">{{ getInputAddress(input) }}</span>
                       }
-                      @if (input.prevout?.value !== undefined) {
+                      @if ($safeNavigationMigration(input.prevout?.value) !== undefined) {
                         <div class="io-amount">{{ input.prevout!.value | btcx }} BTCX</div>
                       }
                     }
@@ -238,6 +245,7 @@ import {
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .page-layout {

@@ -7,6 +7,7 @@ import {
   output,
   OnInit,
   OnDestroy,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 import { DecimalPipe } from '@angular/common';
@@ -420,6 +421,7 @@ import { ElectrumServerListComponent } from '../../shared/components/electrum-se
       </div>
     </mat-toolbar>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

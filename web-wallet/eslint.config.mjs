@@ -55,7 +55,12 @@ export default tseslint.config(
       "@angular-eslint/template": angularTemplateEslint,
     },
     rules: {
-      ...angularTemplateEslint.configs.recommended.rules,
+      // The template "recommended" set, inlined: @angular-eslint v22 no longer
+      // ships a `configs` export on the plugin itself.
+      "@angular-eslint/template/banana-in-box": "error",
+      "@angular-eslint/template/eqeqeq": "error",
+      "@angular-eslint/template/no-negated-async": "error",
+      "@angular-eslint/template/prefer-control-flow": "error",
     },
   }
 );

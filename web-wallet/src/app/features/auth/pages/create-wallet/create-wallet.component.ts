@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { I18nService } from '../../../../core/i18n';
@@ -23,6 +23,7 @@ import { CreateWalletFlowComponent } from '../../../wallet-setup/create-wallet-f
       />
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .create-wallet-container {

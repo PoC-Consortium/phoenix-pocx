@@ -7,6 +7,7 @@ import {
   OnInit,
   ViewChild,
   DestroyRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DecimalPipe, DatePipe } from '@angular/common';
@@ -661,6 +662,7 @@ type PsbtView = 'start' | 'compose' | 'doc' | 'success';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { sanitizeReturnTo } from '../../return-to';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -28,6 +28,7 @@ import { RestoreWalletFlowComponent } from '../../../wallet-setup/restore-wallet
       />
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .page {

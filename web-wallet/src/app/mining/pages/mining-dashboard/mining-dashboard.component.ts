@@ -7,6 +7,7 @@ import {
   OnInit,
   OnDestroy,
   computed,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -584,6 +585,7 @@ import { OrphanResolutionDialogComponent } from '../../components/orphan-resolut
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

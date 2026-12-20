@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { AggregatorService } from '../../services/aggregator.service';
 import { SummaryStatsComponent } from '../../components/summary-stats/summary-stats.component';
@@ -58,6 +58,7 @@ import { I18nPipe } from '../../../core/i18n';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       @use 'breakpoints' as bp;

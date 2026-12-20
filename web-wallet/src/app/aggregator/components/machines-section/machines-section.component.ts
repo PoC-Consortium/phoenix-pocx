@@ -1,4 +1,4 @@
-import { Component, input, signal, inject } from '@angular/core';
+import { Component, input, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MachineSummary } from '../../models/aggregator.models';
 import { I18nPipe, I18nService } from '../../../core/i18n';
@@ -74,6 +74,7 @@ import { I18nPipe, I18nService } from '../../../core/i18n';
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .section {

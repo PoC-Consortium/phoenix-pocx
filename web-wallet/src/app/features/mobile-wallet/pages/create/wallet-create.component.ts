@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { sanitizeReturnTo } from '../../return-to';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -24,6 +24,7 @@ import { CreateWalletFlowComponent } from '../../../wallet-setup/create-wallet-f
       <app-create-wallet-flow (created)="onCreated()" />
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [
     `
       .page {
