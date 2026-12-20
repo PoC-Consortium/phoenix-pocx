@@ -1,6 +1,6 @@
 {
   "name": "web-wallet",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
