@@ -32,8 +32,8 @@ use bitcoin::script::PushBytesBuf;
 use bitcoin::{ScriptBuf, Sequence, Transaction};
 use serde::Serialize;
 
-use electrum_btcx::{ElectrumBackend, SendFee};
-use wallet_btcx::BdkWalletBackend;
+use chain_electrum::{ElectrumBackend, SendFee};
+use chain_wallet::BdkWalletBackend;
 
 use super::config::WalletNetwork;
 use super::state::SharedBtcxWalletState;

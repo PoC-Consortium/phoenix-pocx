@@ -1,11 +1,11 @@
 //! Wallet open + restore-time descriptor probing
 //!
-//! `open_wallet` mirrors `wallet_btcx::WalletManager::open`, but takes the
+//! `open_wallet` mirrors `chain_wallet::WalletManager::open`, but takes the
 //! descriptor policy (purpose family + BIP32 coin type) EXPLICITLY instead
 //! of resolving the coin type from the registry. That is what lets a
 //! restore open a legacy Phoenix branch: legacy desktop seeds derive at
 //! coin type 0' while new wallets use the BTCX coin type
-//! (`keys_btcx::COIN_BTCX`), and `WalletManager` can only express the
+//! (`params_btcx::COIN_BTCX`), and `WalletManager` can only express the
 //! registry's coin type.
 //!
 //! ## Restore probing
@@ -32,7 +32,7 @@
 //! internal (change) addresses and asks the Electrum server for their
 //! script histories in ONE batched `histories` call — cheap and without
 //! temporary state. The external probe deliberately looks DEEPER than the
-//! first sync's gap scan (`electrum_btcx::STOP_GAP` = 25): a hit beyond
+//! first sync's gap scan (`chain_electrum::STOP_GAP` = 25): a hit beyond
 //! the gap window would be invisible to that scan, so [`ensure_probe_reach`]
 //! pre-reveals addresses through the deepest hits, putting them on the
 //! sync's revealed-spks path instead. The probing and selection logic is
@@ -54,14 +54,14 @@ use std::path::Path;
 use std::str::FromStr;
 use std::sync::{Arc, Mutex};
 
-use electrum_btcx::{ElectrumBackend, WalletEntry, WalletHandle, STOP_GAP};
-use keys_btcx::WalletSeed;
-use params_btcx::params::ChainParams;
+use chain_electrum::{ElectrumBackend, WalletEntry, WalletHandle, STOP_GAP};
+use chain_keys::WalletSeed;
+use chain_params::ChainParams;
 
 use super::config::{DescriptorKindCfg, DescriptorPolicy, WalletNetwork};
 
 /// External (receive) addresses checked per restore-probe candidate.
-/// Deliberately DEEPER than `electrum_btcx::STOP_GAP` (25) — hits beyond
+/// Deliberately DEEPER than `chain_electrum::STOP_GAP` (25) — hits beyond
 /// the gap window are made reachable via [`ensure_probe_reach`].
 pub const PROBE_EXTERNAL_ADDRESSES: u32 = 50;
 
@@ -72,7 +72,7 @@ pub const PROBE_INTERNAL_ADDRESSES: u32 = 25;
 
 /// Open (or create) the bdk wallet store at `db_path`, deriving its
 /// descriptors from `seed` at the `policy` branch. Modeled on
-/// `wallet_btcx::WalletManager::open` (including its honor checks: the
+/// `chain_wallet::WalletManager::open` (including its honor checks: the
 /// stored descriptors AND the coin's genesis hash must match, so a store
 /// created from another seed/branch refuses to load rather than silently
 /// mixing keys), with the coin type explicit for legacy-branch restores.
@@ -250,11 +250,11 @@ pub fn candidate_spks(
         let child = keychain.derive_priv(secp, &[ChildNumber::from_normal_idx(i)?])?;
         let pubkey = child.private_key.public_key(secp);
         let spk = match kind {
-            keys_btcx::DescriptorKind::Bip84 => {
+            chain_keys::DescriptorKind::Bip84 => {
                 let pk = bitcoin::PublicKey::new(pubkey);
                 ScriptBuf::new_p2wpkh(&pk.wpubkey_hash().context("derived key is compressed")?)
             }
-            keys_btcx::DescriptorKind::Bip86 => {
+            chain_keys::DescriptorKind::Bip86 => {
                 let (xonly, _) = pubkey.x_only_public_key();
                 ScriptBuf::new_p2tr(secp, xonly, None)
             }
@@ -387,7 +387,7 @@ pub fn probe_all_branches(
 /// Make sure the opened wallet's sync can see every hit the probe saw.
 ///
 /// A fresh store's first sync is a gap scan that stops after
-/// `electrum_btcx::STOP_GAP` consecutive unused addresses — a probe hit at
+/// `chain_electrum::STOP_GAP` consecutive unused addresses — a probe hit at
 /// index >= STOP_GAP sits beyond it. When the winning branch has such a
 /// deep hit, reveal addresses through the deepest hits (and at least
 /// through the gap window, preserving the scan's minimum coverage) so the
@@ -420,7 +420,7 @@ pub fn ensure_probe_reach(entry: &mut WalletEntry, hit: &BranchHit) -> Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
-    use keys_btcx::COIN_BTCX;
+    use params_btcx::COIN_BTCX;
     use std::str::FromStr;
 
     /// The standard BIP39 test mnemonic (public test vectors).
@@ -764,7 +764,7 @@ mod tests {
                 assert_eq!(info.index, 0);
             }
             // The revealed script set is exactly the one address.
-            let spks = electrum_btcx::revealed_spks(entry);
+            let spks = chain_electrum::revealed_spks(entry);
             assert_eq!(spks.len(), 1);
         }
         drop(handle);
@@ -802,7 +802,7 @@ mod tests {
         let handle = open_wallet(&pair_db, params, &seed(), DescriptorPolicy::default()).unwrap();
         drop(handle);
         let (ext, _int) = seed()
-            .wallet_descriptors(keys_btcx::DescriptorKind::Bip84, COIN_BTCX)
+            .wallet_descriptors(chain_keys::DescriptorKind::Bip84, COIN_BTCX)
             .unwrap();
         let err =
             open_wallet_from_descriptors(&pair_db, params, &ext, None, bitcoin::Network::Bitcoin);
