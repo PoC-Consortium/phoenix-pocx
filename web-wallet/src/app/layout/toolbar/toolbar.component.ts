@@ -814,7 +814,32 @@ import { ElectrumServerListComponent } from '../../shared/components/electrum-se
         }
 
         .status-indicator mat-icon {
-          color: rgba(255, 255, 255, 0.3);
+          /* Dim the idle/off state so it clearly recedes, and brighten the
+             semantic states so active/connected/error pop on the dark bar
+             (the light-mode #4caf50/#ff9800/#e53935 read too close to the
+             idle grey here — e.g. miner running vs stopped). */
+          color: rgba(255, 255, 255, 0.22);
+
+          &.active,
+          &.wallet-status-locked,
+          &.clock-ok,
+          &.node-ok,
+          &.electrum-healthy {
+            color: #69f0ae;
+          }
+
+          &.wallet-status-unlocked,
+          &.clock-warning,
+          &.node-warning,
+          &.electrum-degraded {
+            color: #ffb74d;
+          }
+
+          &.clock-critical,
+          &.node-critical,
+          &.electrum-down {
+            color: #ff5c5c;
+          }
 
           &.electrum-connecting {
             color: rgba(255, 255, 255, 0.38);
