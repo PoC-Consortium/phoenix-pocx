@@ -49,7 +49,11 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
     <div class="setup-container">
       <div class="logo-container">
         <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo logo-light" />
-        <img src="assets/images/logos/phoenix_trans_dark.svg" alt="Phoenix" class="logo logo-dark" />
+        <img
+          src="assets/images/logos/phoenix_trans_dark.svg"
+          alt="Phoenix"
+          class="logo logo-dark"
+        />
       </div>
 
       <div class="setup-box">
