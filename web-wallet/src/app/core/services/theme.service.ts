@@ -27,9 +27,7 @@ export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly store = inject(Store);
 
-  private readonly media = this.document.defaultView?.matchMedia?.(
-    '(prefers-color-scheme: dark)'
-  );
+  private readonly media = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)');
 
   /** The user's chosen mode. */
   private readonly _theme = signal<Theme>(this.readPersistedTheme());
