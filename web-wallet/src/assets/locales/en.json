@@ -1253,5 +1253,11 @@
   "wallet_rescan_found": "Found and restored older funds",
   "wallet_rescan_none": "No older funds found",
   "show_passphrase": "Show passphrase",
-  "hide_passphrase": "Hide passphrase"
+  "hide_passphrase": "Hide passphrase",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

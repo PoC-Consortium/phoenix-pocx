@@ -86,6 +86,7 @@ export interface SettingsState {
 
   // Display
   language: LanguageCode;
+  theme: Theme;
 
   // Preferences
   defaultAddressType: 'legacy' | 'p2sh-segwit' | 'bech32' | 'bech32m';
@@ -141,6 +142,7 @@ export const initialSettingsState: SettingsState = {
   notifications: { ...defaultNotificationSettings },
 
   language: 'en',
+  theme: 'system',
 
   defaultAddressType: 'bech32',
   confirmationsRequired: 6,

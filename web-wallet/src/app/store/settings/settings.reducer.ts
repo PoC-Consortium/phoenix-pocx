@@ -87,6 +87,11 @@ export const settingsReducer = createReducer(
     language,
   })),
 
+  on(SettingsActions.setTheme, (state, { theme }): SettingsState => ({
+    ...state,
+    theme,
+  })),
+
   // Preferences
   on(SettingsActions.setDefaultAddressType, (state, { addressType }): SettingsState => ({
     ...state,

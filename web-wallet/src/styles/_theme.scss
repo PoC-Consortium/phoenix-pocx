@@ -61,9 +61,12 @@ $phoenix-light-theme: mat.m2-define-light-theme(
   )
 );
 
-// Dark theme - Blue Gray
-$phoenix-dark-primary: mat.m2-define-palette(mat.$m2-blue-palette);
-$phoenix-dark-accent: mat.m2-define-palette(mat.$m2-blue-grey-palette);
+// Dark theme - keep Phoenix's blue identity, but pick lighter shades of the
+// navy palette as default/lighter/darker so the accent stays legible on the
+// dark charcoal-navy surface (styles.scss) rather than falling back to a
+// generic Material blue.
+$phoenix-dark-primary: mat.m2-define-palette($phoenix-navy-palette, 400, 200, 600);
+$phoenix-dark-accent: mat.m2-define-palette(mat.$m2-light-blue-palette, 400, 200, 700);
 
 $phoenix-dark-theme: mat.m2-define-dark-theme(
   (

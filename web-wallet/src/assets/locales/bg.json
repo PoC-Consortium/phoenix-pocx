@@ -1253,5 +1253,11 @@
   "scan": "Сканирай",
   "upgrade_seed_mismatch": "Тази фраза за възстановяване не съответства на този портфейл. Въведи точната seed фраза, от която е създаден този портфейл.",
   "show_passphrase": "Показване на паролата",
-  "hide_passphrase": "Скриване на паролата"
+  "hide_passphrase": "Скриване на паролата",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

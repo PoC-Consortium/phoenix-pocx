@@ -1253,5 +1253,11 @@
   "scan": "Skeniraj",
   "upgrade_seed_mismatch": "Ova fraza za oporavak ne odgovara ovom novčaniku. Unesite točno onu frazu iz koje je ovaj novčanik stvoren.",
   "show_passphrase": "Prikaži lozinku",
-  "hide_passphrase": "Sakrij lozinku"
+  "hide_passphrase": "Sakrij lozinku",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

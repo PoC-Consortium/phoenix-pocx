@@ -53,6 +53,8 @@ export const selectClockDriftWarning = createSelector(
 
 export const selectLanguage = createSelector(selectSettingsState, state => state.language);
 
+export const selectTheme = createSelector(selectSettingsState, state => state.theme);
+
 // ============================================================
 // Preferences
 // ============================================================

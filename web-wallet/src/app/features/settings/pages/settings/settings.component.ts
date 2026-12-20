@@ -16,6 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,12 +38,14 @@ import { WalletActions } from '../../../../store/wallet/wallet.actions';
 import {
   selectNodeConfig,
   selectNotifications,
+  selectTheme,
 } from '../../../../store/settings/settings.selectors';
 import { BtcxWalletService } from '../../../../core/services/btcx-wallet.service';
 import { ElectrumServersEditorComponent } from '../../../../shared/components/electrum-servers-editor/electrum-servers-editor.component';
 import {
   NodeConfig,
   NotificationSettings,
+  Theme,
   getDefaultRpcPort,
   getDefaultDataDirectory,
   defaultNodeConfig,
@@ -142,6 +145,7 @@ function withListenPort(listenAddress: string, port: number): string {
     MatInputModule,
     MatSelectModule,
     MatRadioModule,
+    MatButtonToggleModule,
     MatSlideToggleModule,
     MatButtonModule,
     MatIconModule,
@@ -165,6 +169,37 @@ function withListenPort(listenAddress: string, port: number): string {
       <!-- Tab Content -->
       <div class="settings-content">
         <mat-tab-group animationDuration="200ms" (selectedTabChange)="onTabChange($event)">
+          <!-- Tab: Appearance -->
+          <mat-tab [label]="'appearance' | i18n">
+            <div class="tab-content">
+              <div class="config-container">
+                <div class="config-section">
+                  <h3 class="section-title">{{ 'theme' | i18n }}</h3>
+                  <p class="section-hint">{{ 'theme_hint' | i18n }}</p>
+                  <mat-button-toggle-group
+                    class="theme-toggle-group"
+                    [value]="theme()"
+                    (change)="setTheme($event.value)"
+                    aria-label="Theme"
+                  >
+                    <mat-button-toggle value="light">
+                      <mat-icon>light_mode</mat-icon>
+                      {{ 'theme_light' | i18n }}
+                    </mat-button-toggle>
+                    <mat-button-toggle value="dark">
+                      <mat-icon>dark_mode</mat-icon>
+                      {{ 'theme_dark' | i18n }}
+                    </mat-button-toggle>
+                    <mat-button-toggle value="system">
+                      <mat-icon>brightness_auto</mat-icon>
+                      {{ 'theme_system' | i18n }}
+                    </mat-button-toggle>
+                  </mat-button-toggle-group>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
           <!-- Tab 1: Node Configuration -->
           <mat-tab [label]="'node_configuration' | i18n">
             <div class="tab-content">
@@ -1215,6 +1250,29 @@ function withListenPort(listenAddress: string, port: number): string {
         margin: 0 0 16px 0;
       }
 
+      .section-hint {
+        margin: -8px 0 16px 0;
+        font-size: 13px;
+        color: rgba(0, 0, 0, 0.6);
+      }
+
+      .theme-toggle-group {
+        width: 100%;
+        max-width: 420px;
+
+        .mat-icon {
+          margin-right: 6px;
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          vertical-align: middle;
+        }
+
+        .mat-button-toggle {
+          flex: 1;
+        }
+      }
+
       .advanced-header {
         display: flex;
         align-items: center;
@@ -1909,6 +1967,24 @@ function withListenPort(listenAddress: string, port: number): string {
           }
         }
       }
+
+      /* Dark theme — this page hardcodes light surfaces, so repaint the
+         shared chrome (cards, titles, hints) for the dark scheme. Calm
+         raised surface (#1c2126) over the #14171a body set in styles.scss. */
+      :host-context(.dark-theme) {
+        .config-section {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .section-title {
+          color: rgba(255, 255, 255, 0.7);
+        }
+
+        .section-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+      }
     `,
   ],
 })
@@ -1933,6 +2009,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   /** True while a remote-mode legacy (v30) re-probe is in flight. */
   readonly rescanningLegacy = signal(false);
+
+  /** Current theme preference (light/dark/system), kept in step with the store. */
+  readonly theme = signal<Theme>('system');
 
   // Managed node state
   nodeMode = signal<NodeMode>('managed');
@@ -2116,6 +2195,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
       .subscribe(notifications => {
         this.notifications = { ...notifications };
       });
+
+    // Track theme preference from store
+    this.store
+      .select(selectTheme)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(theme => this.theme.set(theme));
+  }
+
+  /** Persist the chosen theme; ThemeService repaints the app reactively. */
+  setTheme(theme: Theme): void {
+    this.store.dispatch(SettingsActions.setTheme({ theme }));
   }
 
   ngOnDestroy(): void {

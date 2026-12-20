@@ -1253,5 +1253,11 @@
   "scan": "Σάρωση",
   "upgrade_seed_mismatch": "Αυτή η φράση ανάκτησης δεν ταιριάζει με αυτό το πορτοφόλι. Εισαγάγετε ακριβώς το seed από το οποίο δημιουργήθηκε αυτό το πορτοφόλι.",
   "show_passphrase": "Εμφάνιση κωδικού",
-  "hide_passphrase": "Απόκρυψη κωδικού"
+  "hide_passphrase": "Απόκρυψη κωδικού",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

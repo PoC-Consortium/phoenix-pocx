@@ -1253,5 +1253,11 @@
   "scan": "扫描",
   "upgrade_seed_mismatch": "此恢复短语与该钱包不匹配。请输入创建此钱包时所用的确切种子。",
   "show_passphrase": "显示密码短语",
-  "hide_passphrase": "隐藏密码短语"
+  "hide_passphrase": "隐藏密码短语",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

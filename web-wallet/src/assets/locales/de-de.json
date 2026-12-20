@@ -1253,5 +1253,11 @@
   "scan": "Scannen",
   "upgrade_seed_mismatch": "Diese Wiederherstellungsphrase passt nicht zu diesem Wallet. Gib genau den Seed ein, aus dem dieses Wallet erstellt wurde.",
   "show_passphrase": "Passphrase anzeigen",
-  "hide_passphrase": "Passphrase verbergen"
+  "hide_passphrase": "Passphrase verbergen",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

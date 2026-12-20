@@ -26,6 +26,7 @@ import { PlatformService } from './core/services/platform.service';
 import { AppModeService } from './core/services/app-mode.service';
 import { SettingsActions, selectNodeConfig } from './store/settings';
 import { NodeService } from './node';
+import { ThemeService } from './core/services/theme.service';
 
 /**
  * Initialize app mode from launch arguments (--mining-only flag).
@@ -56,6 +57,17 @@ function initializeSettings(store: Store, platform: PlatformService): () => Prom
         take(1)
       )
     );
+  };
+}
+
+/**
+ * Instantiate ThemeService at startup so the persisted Light/Dark/System choice
+ * is painted on <body> before the first view renders (no light flash). The
+ * service's constructor does the work; this just forces its creation.
+ */
+function initializeTheme(_theme: ThemeService): () => void {
+  return () => {
+    /* ThemeService constructor applies the theme and starts tracking it. */
   };
 }
 
@@ -120,6 +132,14 @@ export const appConfig: ApplicationConfig = {
       provide: APP_INITIALIZER,
       useFactory: initializeSettings,
       deps: [Store, PlatformService],
+      multi: true,
+    },
+
+    // Theme initialization (apply persisted Light/Dark/System before first paint)
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeTheme,
+      deps: [ThemeService],
       multi: true,
     },
 

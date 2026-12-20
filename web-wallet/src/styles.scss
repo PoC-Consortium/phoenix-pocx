@@ -78,11 +78,14 @@ body.platform-ios {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-// Dark theme body
+// Dark theme body. Calm charcoal-navy ported from Satchel's dark scheme
+// (bg #14171a / text #d6dde3) rather than Material's flat grey, so cards and
+// surfaces that set their own slightly-lighter `:host-context(.dark-theme)`
+// background read as gently raised against it.
 .dark-theme body,
 body.dark-theme {
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #303030;
+  color: #d6dde3;
+  background-color: #14171a;
 }
 
 // ============================================================
