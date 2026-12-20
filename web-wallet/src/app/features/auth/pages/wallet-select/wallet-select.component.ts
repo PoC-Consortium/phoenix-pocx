@@ -58,7 +58,8 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
     <!-- Main Content - uses shared toolbar from app.component -->
     <div class="wallet-select-container">
       <div class="logo-container">
-        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo" />
+        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo logo-light" />
+        <img src="assets/images/logos/phoenix_trans_dark.svg" alt="Phoenix" class="logo logo-dark" />
       </div>
 
       <div class="wallet-selector-box">
@@ -412,6 +413,10 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
         .logo {
           width: 140px;
           height: auto;
+        }
+
+        .logo-dark {
+          display: none;
         }
       }
 
@@ -866,6 +871,125 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
               flex: 1;
             }
           }
+        }
+      }
+
+      :host-context(.dark-theme) {
+        .wallet-select-container {
+          background: #14171a;
+        }
+
+        /* Swap to the blue-wing logo variant so the dark navy wing is visible. */
+        .logo-light {
+          display: none;
+        }
+
+        .logo-dark {
+          display: inline-block;
+        }
+
+        .wallet-selector-box {
+          background: #1c2126;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .box-header {
+          border-bottom: 1px solid #2c343b;
+
+          h2 {
+            color: #d6dde3;
+          }
+        }
+
+        .state-container {
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          h3 {
+            color: #d6dde3;
+          }
+
+          .connection-help {
+            background: rgba(255, 255, 255, 0.04);
+
+            p {
+              color: rgba(255, 255, 255, 0.6);
+            }
+
+            ul {
+              color: rgba(255, 255, 255, 0.6);
+            }
+          }
+        }
+
+        .welcome-state {
+          h3 {
+            color: #d6dde3;
+          }
+
+          .welcome-body {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .wallet-table {
+          th.mat-mdc-header-cell {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          tr.mat-mdc-row {
+            &:hover {
+              background-color: rgba(255, 255, 255, 0.04);
+            }
+          }
+
+          .unloaded {
+            color: rgba(255, 255, 255, 0.4);
+          }
+
+          .no-balance {
+            color: rgba(255, 255, 255, 0.4);
+          }
+
+          .snapshot-balance {
+            color: rgba(255, 255, 255, 0.4);
+          }
+
+          .pocket-item-balance {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .load-button {
+            color: rgba(255, 255, 255, 0.6);
+            border-color: #2c343b;
+          }
+
+          .unload-button {
+            color: rgba(255, 255, 255, 0.4);
+            border-color: #2c343b;
+          }
+
+          .encryption-icon.wallet-lock-not-encrypted {
+            color: rgba(255, 255, 255, 0.38);
+          }
+
+          .no-encryption {
+            color: rgba(255, 255, 255, 0.4);
+          }
+        }
+
+        .status-badge.unloaded {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .box-actions {
+          border-top: 1px solid #2c343b;
+          background: rgba(255, 255, 255, 0.02);
+        }
+
+        .version-info {
+          color: rgba(255, 255, 255, 0.6);
         }
       }
     `,

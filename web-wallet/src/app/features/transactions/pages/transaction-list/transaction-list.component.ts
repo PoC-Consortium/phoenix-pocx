@@ -1054,6 +1054,142 @@ type TransactionFilter =
           }
         }
       }
+
+      /* Dark theme overrides. The gradient header already reads on dark; this
+         remaps the page background, the white card, table text and borders. */
+      :host-context(.dark-theme) {
+        .page-layout {
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .filter-row {
+          background: #1c2126;
+          border-bottom-color: #2c343b;
+        }
+
+        .transactions-card {
+          background: #1c2126 !important;
+        }
+
+        .transactions-card mat-paginator ::ng-deep {
+          .mat-mdc-paginator-container {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .mat-mdc-paginator-page-size-label,
+          .mat-mdc-paginator-range-label {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .mat-mdc-select-value,
+          .mat-mdc-select-arrow {
+            color: rgba(255, 255, 255, 0.6) !important;
+          }
+
+          .mat-mdc-icon-button {
+            color: rgba(255, 255, 255, 0.6);
+
+            &:hover:not(:disabled) {
+              color: #d6dde3;
+            }
+
+            &:disabled {
+              color: rgba(255, 255, 255, 0.38);
+            }
+          }
+        }
+
+        .info-row .tx-count {
+          color: #d6dde3;
+        }
+
+        .loading-state,
+        .empty-state p {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-state mat-icon {
+          color: rgba(255, 255, 255, 0.38);
+        }
+
+        .transactions-table-container {
+          background: #1c2126;
+        }
+
+        .transactions-table {
+          thead th {
+            color: #d6dde3;
+            border-bottom-color: #2c343b;
+          }
+
+          tbody {
+            .tx-row {
+              &:hover {
+                background: rgba(255, 255, 255, 0.04);
+              }
+
+              td {
+                border-bottom-color: #2c343b;
+                color: #d6dde3;
+              }
+            }
+
+            .col-datetime .datetime-stack {
+              .date {
+                color: #d6dde3;
+              }
+
+              .time {
+                color: rgba(255, 255, 255, 0.6);
+              }
+            }
+
+            .col-type .type-badge {
+              color: #d6dde3;
+            }
+
+            .col-amount .amount-badge {
+              color: #d6dde3;
+            }
+
+            .col-account {
+              .account-label {
+                color: rgba(255, 255, 255, 0.6);
+              }
+
+              .address-text {
+                color: #d6dde3;
+              }
+            }
+
+            .col-status .status-badge {
+              color: #d6dde3;
+            }
+
+            .col-txid .txid-text {
+              color: #64b5f6;
+            }
+
+            .col-actions button {
+              color: rgba(255, 255, 255, 0.6);
+
+              &:hover {
+                color: #d6dde3;
+              }
+            }
+          }
+        }
+
+        .tx-item:not(:last-of-type) {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+      }
     `,
   ],
 })

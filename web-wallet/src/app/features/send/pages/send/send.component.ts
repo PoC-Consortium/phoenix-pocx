@@ -958,12 +958,24 @@ const SANE_PRESET_MAX_SAT_VB = 200;
       // Dark theme
       :host-context(.dark-theme) {
         .header {
-          background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .submit-section {
+          border-top-color: #2c343b;
+        }
+
+        .option-row {
+          border-bottom-color: #2c343b;
         }
 
         .send-card,
         .success-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .section-title,
@@ -978,7 +990,8 @@ const SANE_PRESET_MAX_SAT_VB = 200;
         }
 
         .summary-section {
-          background: #333;
+          background: #1c2126;
+          border: 1px solid #2c343b;
         }
 
         .option-row {
@@ -991,6 +1004,32 @@ const SANE_PRESET_MAX_SAT_VB = 200;
           &.selected {
             background: rgba(25, 118, 210, 0.2);
           }
+
+          .fee-option {
+            .fee-label {
+              color: #d6dde3;
+            }
+
+            .fee-time {
+              color: rgba(255, 255, 255, 0.6);
+            }
+
+            .custom-icon {
+              color: rgba(255, 255, 255, 0.6);
+            }
+          }
+        }
+
+        .options-section .option-row .option-info .option-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .summary-grid .summary-row .summary-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .success-card .txid-label {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .balance-warning {

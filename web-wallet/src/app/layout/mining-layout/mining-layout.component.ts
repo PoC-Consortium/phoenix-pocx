@@ -284,11 +284,11 @@ import { MobileNavComponent } from '../../shared/components/mobile-nav/mobile-na
 
       :host-context(.dark-theme) {
         .mining-layout {
-          background: #303030;
+          background: #14171a;
         }
 
         .mining-toolbar {
-          background-color: #424242 !important;
+          background-color: #1c2126 !important;
           color: white !important;
         }
 
@@ -302,6 +302,14 @@ import { MobileNavComponent } from '../../shared/components/mobile-nav/mobile-na
 
         .toolbar-separator {
           background: rgba(255, 255, 255, 0.12);
+        }
+
+        .status-indicator mat-icon {
+          color: rgba(255, 255, 255, 0.3);
+        }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
         }
       }
 

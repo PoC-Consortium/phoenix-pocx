@@ -1253,5 +1253,11 @@
   "scan": "Escaneja",
   "upgrade_seed_mismatch": "Aquesta frase de recuperació no coincideix amb aquesta cartera. Introduïu la llavor exacta amb què es va crear aquesta cartera.",
   "show_passphrase": "Mostra la frase de contrasenya",
-  "hide_passphrase": "Amaga la frase de contrasenya"
+  "hide_passphrase": "Amaga la frase de contrasenya",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

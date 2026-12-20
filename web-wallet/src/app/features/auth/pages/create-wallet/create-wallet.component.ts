@@ -38,6 +38,12 @@ import { CreateWalletFlowComponent } from '../../../wallet-setup/create-wallet-f
       app-create-wallet-flow {
         flex: 1;
       }
+
+      :host-context(.dark-theme) {
+        .create-wallet-container {
+          background: #14171a;
+        }
+      }
     `,
   ],
 })

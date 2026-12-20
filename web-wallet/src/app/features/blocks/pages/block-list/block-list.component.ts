@@ -469,23 +469,31 @@ import { PocxBlock, BLOCK_COUNT_OPTIONS } from '../../models/block.model';
       /* Dark theme */
       :host-context(.dark-theme) {
         .page-layout {
-          background: #303030;
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .blocks-card {
-          background: #424242 !important;
+          background: #1c2126 !important;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .blocks-table {
           thead th {
             color: #fff;
-            border-bottom-color: #555;
+            border-bottom-color: #2c343b;
           }
 
           tbody {
             .block-row td {
               color: #ddd;
-              border-bottom-color: #555;
+              border-bottom-color: #2c343b;
             }
 
             .link {
@@ -512,6 +520,14 @@ import { PocxBlock, BLOCK_COUNT_OPTIONS } from '../../models/block.model';
               }
             }
           }
+        }
+
+        .loading-container {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-state {
+          color: rgba(255, 255, 255, 0.4);
         }
       }
     `,

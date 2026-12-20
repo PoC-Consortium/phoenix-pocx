@@ -612,7 +612,7 @@ import { MiningService } from '../../../../mining/services';
       }
 
       :host-context(.dark-theme) .nodeless-state .state-card {
-        background: #424242;
+        background: #1c2126;
         color: white;
 
         .hint-text {
@@ -1355,6 +1355,135 @@ import { MiningService } from '../../../../mining/services';
 
         .blockchain-status-card .blockchain-info {
           gap: 8px 12px;
+        }
+      }
+
+      /* Dark theme — the gradient status/balance/chart cards already read on
+         dark; this remaps the white transactions + mine-hint cards (and the
+         recent-tx table) plus the nodeless empty-state icon. */
+      :host-context(.dark-theme) {
+        /* Flat Satchel panels instead of the navy brand gradient. */
+        .blockchain-status-card,
+        .balance-chart-card,
+        .total-balance-card {
+          background: #1c2126 !important;
+          border: 1px solid #2c343b;
+          box-shadow: none;
+        }
+
+        .nodeless-state .empty-card .empty-icon {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .mine-hint-card {
+          background: #1c2126 !important;
+          color: #d6dde3;
+
+          h3 {
+            color: #d6dde3;
+          }
+
+          .hint-text {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .transactions-card {
+          background: #1c2126 !important;
+
+          mat-card-header mat-card-title {
+            color: #d6dde3 !important;
+
+            mat-icon {
+              color: #64b5f6 !important;
+            }
+          }
+
+          .view-all-row a {
+            color: #64b5f6;
+          }
+
+          .loading-state {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .empty-state {
+            mat-icon {
+              color: rgba(255, 255, 255, 0.4);
+            }
+
+            p {
+              color: rgba(255, 255, 255, 0.6);
+            }
+          }
+
+          .tx-item:not(:last-of-type) {
+            border-bottom-color: rgba(255, 255, 255, 0.08);
+          }
+
+          .transactions-table {
+            thead th {
+              color: #d6dde3;
+              border-bottom-color: #2c343b;
+            }
+
+            tbody {
+              .tx-row {
+                &:hover {
+                  background: rgba(255, 255, 255, 0.04);
+                }
+
+                td {
+                  border-bottom-color: #2c343b;
+                  color: #d6dde3;
+                }
+              }
+
+              .col-datetime .datetime-stack {
+                .date {
+                  color: #d6dde3;
+                }
+
+                .time {
+                  color: rgba(255, 255, 255, 0.6);
+                }
+              }
+
+              .col-type .type-badge {
+                color: #d6dde3;
+              }
+
+              .col-amount .amount-badge {
+                color: #d6dde3;
+              }
+
+              .col-account {
+                .account-label {
+                  color: rgba(255, 255, 255, 0.6);
+                }
+
+                .address-text {
+                  color: #d6dde3;
+                }
+              }
+
+              .col-status .status-badge {
+                color: #d6dde3;
+              }
+
+              .col-txid .txid-text {
+                color: #64b5f6;
+              }
+
+              .col-actions button {
+                color: rgba(255, 255, 255, 0.6);
+
+                &:hover {
+                  color: #d6dde3;
+                }
+              }
+            }
+          }
         }
       }
     `,

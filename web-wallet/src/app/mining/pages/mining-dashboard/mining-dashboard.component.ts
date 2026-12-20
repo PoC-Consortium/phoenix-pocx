@@ -1667,6 +1667,85 @@ import { OrphanResolutionDialogComponent } from '../../components/orphan-resolut
         font-size: 11px;
         max-width: 500px;
       }
+
+      /* Dark theme overrides. The gradient summary cards and section headers
+         already read as dark surfaces; only the white panels, tables and
+         scrollbars need remapping. Status colors and tints are left intact. */
+      :host-context(.dark-theme) {
+        .main-content::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.1);
+        }
+        .main-content::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.2);
+        }
+        .main-content::-webkit-scrollbar-thumb:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+
+        .section {
+          background: #1c2126;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        th {
+          color: #d6dde3;
+          border-bottom: 1px solid #2c343b;
+        }
+
+        td {
+          color: #d6dde3;
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .empty-row {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .mini-progress {
+          background: #20262c;
+        }
+
+        .deadline-table .account-col {
+          color: #64b5f6;
+        }
+
+        .first-run-card {
+          background: #1c2126;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .first-run-card h2 {
+          color: #d6dde3;
+        }
+
+        .first-run-card p {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Flatten the Phoenix-blue gradients on dark surfaces. The summary
+           cards' light text is designed for a dark fill, so it stays. */
+        .summary-card {
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
+        }
+
+        .section-header {
+          background: #1c2126;
+        }
+
+        .progress-fill.scanning {
+          background: #2196f3;
+        }
+
+        .progress-fill.plotting {
+          background: #ff9800;
+        }
+
+        .progress-fill.stopping {
+          background: #ff5722;
+        }
+      }
     `,
   ],
 })

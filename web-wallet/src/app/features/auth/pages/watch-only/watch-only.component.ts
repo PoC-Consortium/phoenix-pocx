@@ -420,6 +420,29 @@ interface PendingEntry {
         padding-top: 16px;
         border-top: 1px solid rgba(0, 0, 0, 0.08);
       }
+
+      :host-context(.dark-theme) {
+        .watch-only-container {
+          background: #14171a;
+        }
+
+        .info-text {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .entry-empty {
+          color: rgba(255, 255, 255, 0.4);
+          border: 1px dashed #2c343b;
+        }
+
+        .entry-item {
+          border: 1px solid #2c343b;
+        }
+
+        .step-actions {
+          border-top: 1px solid #2c343b;
+        }
+      }
     `,
   ],
 })

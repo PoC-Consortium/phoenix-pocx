@@ -225,6 +225,20 @@ export interface MnemonicEntryState {
           }
         }
       }
+
+      :host-context(.dark-theme) {
+        .word-input-chip {
+          background: #1c2126;
+
+          &:focus-within {
+            background: #1c2126;
+          }
+        }
+
+        .word-index {
+          color: rgba(255, 255, 255, 0.4);
+        }
+      }
     `,
   ],
 })

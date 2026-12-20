@@ -133,6 +133,12 @@ import { ElectronService } from '../../../core/services/electron.service';
           line-height: 16px;
         }
       }
+
+      :host-context(.dark-theme) {
+        .address.clickable {
+          color: #64b5f6;
+        }
+      }
     `,
   ],
 })

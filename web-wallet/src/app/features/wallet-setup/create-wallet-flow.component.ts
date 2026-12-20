@@ -267,7 +267,7 @@ type FlowStep = 1 | 2 | 3 | 4;
 
       :host-context(.dark-theme) {
         .card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .warning-text {

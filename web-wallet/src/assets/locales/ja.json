@@ -1253,5 +1253,11 @@
   "scan": "スキャン",
   "upgrade_seed_mismatch": "このリカバリーフレーズはこのウォレットと一致しません。このウォレットの作成に使用したシードを正確に入力してください。",
   "show_passphrase": "パスフレーズを表示",
-  "hide_passphrase": "パスフレーズを非表示"
+  "hide_passphrase": "パスフレーズを非表示",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

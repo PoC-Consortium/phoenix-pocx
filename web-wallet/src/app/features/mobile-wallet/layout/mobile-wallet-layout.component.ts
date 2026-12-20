@@ -1065,16 +1065,18 @@ interface NavGroup {
       :host-context(.dark-theme) {
         .wallet-layout,
         .wallet-shell {
-          background: #303030;
+          background: #14171a;
         }
 
+        /* Flat calm drawer (Satchel style) — no navy gradient. */
         .drawer {
-          background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+          background: #181b1f;
+          border-right: 1px solid #2c343b;
         }
 
         /* Dark surface with light text — the pre-gradient dark toolbar. */
         .wallet-toolbar {
-          background-color: #424242 !important;
+          background-color: #1c2126 !important;
           color: white !important;
         }
 
@@ -1123,6 +1125,10 @@ interface NavGroup {
           &.miner-active {
             color: #4caf50;
           }
+        }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
         }
       }
 

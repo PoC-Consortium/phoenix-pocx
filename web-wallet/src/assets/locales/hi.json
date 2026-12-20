@@ -1253,5 +1253,11 @@
   "scan": "स्कैन करें",
   "upgrade_seed_mismatch": "यह रिकवरी वाक्यांश इस वॉलेट से मेल नहीं खाता। वही सीड दर्ज करें जिससे यह वॉलेट बनाया गया था।",
   "show_passphrase": "पासफ्रेज दिखाएँ",
-  "hide_passphrase": "पासफ्रेज छिपाएँ"
+  "hide_passphrase": "पासफ्रेज छिपाएँ",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

@@ -82,7 +82,7 @@ import { AppModeService } from '../../../core/services/app-mode.service';
 
       :host-context(.dark-theme) {
         .mobile-nav {
-          background: #424242;
+          background: #1c2126;
           border-top-color: rgba(255, 255, 255, 0.12);
         }
 

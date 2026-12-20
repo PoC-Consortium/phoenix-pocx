@@ -717,22 +717,43 @@ import {
 
       // Dark theme
       :host-context(.dark-theme) {
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
         .form-card,
         .contacts-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
+        }
+
+        .form-card .form-title {
+          color: #d6dde3;
         }
 
         .search-bar .search-field ::ng-deep .mat-mdc-text-field-wrapper {
-          background: #424242;
+          background: #1c2126;
+        }
+
+        .search-bar .search-field ::ng-deep .mat-icon {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .table-header {
-          background: #333;
-          border-color: #555;
+          background: #20262c;
+          border-color: #2c343b;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .col-name .notes-glyph {
+          color: rgba(255, 255, 255, 0.4);
         }
 
         .table-row {
-          border-color: #444;
+          border-color: #2c343b;
 
           &:hover {
             background: rgba(255, 255, 255, 0.02);

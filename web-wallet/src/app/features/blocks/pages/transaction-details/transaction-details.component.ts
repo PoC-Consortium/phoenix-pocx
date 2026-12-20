@@ -555,11 +555,19 @@ import {
       /* Dark theme */
       :host-context(.dark-theme) {
         .page-layout {
-          background: #303030;
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .detail-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
 
           mat-card-title {
             color: #90caf9;
@@ -567,7 +575,7 @@ import {
         }
 
         .detail-row {
-          border-bottom-color: #555;
+          border-bottom-color: #2c343b;
 
           .label {
             color: #aaa;
@@ -600,7 +608,7 @@ import {
         }
 
         .io-row {
-          border-bottom-color: #555;
+          border-bottom-color: #2c343b;
 
           .io-content {
             .io-address {
@@ -618,7 +626,7 @@ import {
         }
 
         .io-total {
-          background: #333;
+          background: #14171a;
 
           .label,
           .value {
@@ -627,20 +635,29 @@ import {
         }
 
         .raw-panel {
-          background: #424242;
+          background: #1c2126;
 
           mat-panel-title {
             color: #90caf9;
           }
 
           .raw-hex {
-            background: #333;
+            background: #14171a;
             color: #aaa;
 
             &:hover {
-              background: #3a3a3a;
+              background: #20262c;
             }
           }
+        }
+
+        .loading-container,
+        .error-container {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .io-row .io-index {
+          color: rgba(255, 255, 255, 0.4);
         }
       }
     `,

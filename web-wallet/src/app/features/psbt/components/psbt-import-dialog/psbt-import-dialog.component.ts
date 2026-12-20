@@ -169,6 +169,26 @@ export interface PsbtImportDialogData {
       .mono {
         font-family: 'Roboto Mono', monospace;
       }
+
+      :host-context(.dark-theme) {
+        .title-icon {
+          color: #64b5f6;
+        }
+
+        .or-row {
+          .or-line {
+            background: #2c343b;
+          }
+
+          .or-text {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .file-name {
+          color: rgba(255, 255, 255, 0.6);
+        }
+      }
     `,
   ],
 })

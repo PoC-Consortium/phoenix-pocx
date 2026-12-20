@@ -312,6 +312,16 @@ import { I18nPipe, I18nService } from '../../../core/i18n';
         font-size: clamp(9px, 1.8vw, 14px);
         word-break: break-all;
       }
+
+      /* Flatten the Phoenix-blue gradient on the summary cards; the light
+         text on them is designed for a dark surface, so it stays. */
+      :host-context(.dark-theme) {
+        .summary-card {
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
+        }
+      }
     `,
   ],
 })

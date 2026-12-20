@@ -773,7 +773,7 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
 
       :host-context(.dark-theme) {
         .card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .section-label {
@@ -818,6 +818,42 @@ const ASSIGNMENT_PREVIEW_VSIZE_VB = 170;
             border-color: #64b5f6;
             background: rgba(100, 181, 246, 0.12);
           }
+        }
+
+        .state-badge {
+          &.badge-unassigned {
+            background: #20262c;
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          &.badge-assigning {
+            background: rgba(255, 152, 0, 0.18);
+            color: #ffb74d;
+          }
+
+          &.badge-assigned {
+            background: rgba(76, 175, 80, 0.18);
+            color: #81c784;
+          }
+
+          &.badge-revoking {
+            background: rgba(216, 67, 21, 0.2);
+            color: #ff8a65;
+          }
+
+          &.badge-revoked {
+            background: rgba(244, 67, 54, 0.18);
+            color: #ef9a9a;
+          }
+        }
+
+        .contact-option-address,
+        .pool-option-address {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .revoke-button {
+          color: #ff8a65;
         }
       }
 

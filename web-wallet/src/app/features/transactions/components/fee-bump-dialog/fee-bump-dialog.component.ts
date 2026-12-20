@@ -395,6 +395,27 @@ interface FeeOption {
           color: #ffffff;
         }
 
+        .description,
+        .loading-fees,
+        .tx-info .info-row .label,
+        .fee-summary .summary-row .label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .fee-options button .fee-option {
+          .fee-label {
+            color: #d6dde3;
+          }
+
+          .fee-time {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .custom-icon {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
         .tx-info {
           background: #333;
         }

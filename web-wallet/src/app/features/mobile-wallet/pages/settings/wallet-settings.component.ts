@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { I18nPipe, I18nService } from '../../../../core/i18n';
 import { NotificationService } from '../../../../shared/services';
 import { BtcxWalletService, BtcxNetwork } from '../../../../core/services/btcx-wallet.service';
@@ -16,8 +17,8 @@ import { ElectrumServersEditorComponent } from '../../../../shared/components/el
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { ElectronService } from '../../../../core/services/electron.service';
 import { SettingsActions } from '../../../../store/settings/settings.actions';
-import { selectNotifications } from '../../../../store/settings/settings.selectors';
-import type { NotificationSettings } from '../../../../store/settings/settings.state';
+import { selectNotifications, selectTheme } from '../../../../store/settings/settings.selectors';
+import type { NotificationSettings, Theme } from '../../../../store/settings/settings.state';
 
 /**
  * WalletSettingsComponent - mobile wallet settings.
@@ -40,6 +41,7 @@ import type { NotificationSettings } from '../../../../store/settings/settings.s
     MatSelectModule,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
+    MatButtonToggleModule,
     I18nPipe,
     ElectrumServersEditorComponent,
     PageHeaderComponent,
@@ -48,6 +50,31 @@ import type { NotificationSettings } from '../../../../store/settings/settings.s
     <app-mwallet-page-header titleKey="mwallet_settings_title" />
 
     <div class="page">
+      <!-- Appearance -->
+      <div class="card">
+        <h3>{{ 'theme' | i18n }}</h3>
+        <p class="hint-text">{{ 'theme_hint' | i18n }}</p>
+        <mat-button-toggle-group
+          class="theme-toggle-group"
+          [value]="theme()"
+          (change)="setTheme($event.value)"
+          aria-label="Theme"
+        >
+          <mat-button-toggle value="light">
+            <mat-icon>light_mode</mat-icon>
+            {{ 'theme_light' | i18n }}
+          </mat-button-toggle>
+          <mat-button-toggle value="dark">
+            <mat-icon>dark_mode</mat-icon>
+            {{ 'theme_dark' | i18n }}
+          </mat-button-toggle>
+          <mat-button-toggle value="system">
+            <mat-icon>brightness_auto</mat-icon>
+            {{ 'theme_system' | i18n }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+      </div>
+
       <!-- Network -->
       <div class="card">
         <h3>{{ 'network' | i18n }}</h3>
@@ -233,9 +260,25 @@ import type { NotificationSettings } from '../../../../store/settings/settings.s
         width: 100%;
       }
 
+      .theme-toggle-group {
+        width: 100%;
+
+        .mat-icon {
+          margin-right: 6px;
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          vertical-align: middle;
+        }
+
+        .mat-button-toggle {
+          flex: 1;
+        }
+      }
+
       :host-context(.dark-theme) {
         .card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .hint-text {
@@ -276,6 +319,13 @@ export class WalletSettingsComponent implements OnInit {
 
   setNotification(key: keyof NotificationSettings, value: boolean): void {
     this.store.dispatch(SettingsActions.updateNotifications({ notifications: { [key]: value } }));
+  }
+
+  /** Live theme preference (same store slice the desktop Appearance tab edits). */
+  readonly theme = toSignal(this.store.select(selectTheme), { requireSync: true });
+
+  setTheme(theme: Theme): void {
+    this.store.dispatch(SettingsActions.setTheme({ theme }));
   }
 
   private readonly notification = inject(NotificationService);

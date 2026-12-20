@@ -2735,6 +2735,295 @@ interface ChainModalData {
           font-size: 11px;
         }
       }
+
+      /* Dark theme overrides. The header/section-header gradients and the
+         status/tint backgrounds already read on dark; this remaps the page
+         background, the white panels, inputs, borders and muted text. */
+      :host-context(.dark-theme) {
+        & {
+          background: #14171a;
+          color: #d6dde3;
+        }
+
+        .step-indicator {
+          background: #1c2126;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .step-circle,
+        .step-circle.inactive {
+          background: #20262c;
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .step-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .step-label.active {
+          color: #d6dde3;
+        }
+
+        .step-line {
+          background: #2c343b;
+        }
+
+        .section {
+          background: #1c2126;
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+
+        .chain-list-hint,
+        .chain-empty,
+        .chain-url,
+        .device-specs,
+        .slider-label,
+        .gib-input .unit,
+        .memory-estimation-header,
+        .memory-label,
+        .memory-available,
+        .form-group label,
+        .drives-summary .summary-label,
+        .empty-state {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chain-list {
+          background: #20262c;
+          border-color: #2c343b;
+        }
+
+        .chain-item {
+          border-bottom-color: #2c343b;
+          background: #1c2126;
+        }
+
+        .cdk-drag-preview {
+          background: #1c2126;
+        }
+
+        .cdk-drag-placeholder {
+          background: rgba(33, 150, 243, 0.12);
+        }
+
+        .drag-handle {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .drag-handle:hover {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .chain-name,
+        .device-name,
+        .radio-label-main,
+        .radio-label-sub.address-full,
+        .memory-value,
+        .memory-total .memory-label,
+        .memory-total .memory-value,
+        .checkbox-option,
+        .drive-path {
+          color: #d6dde3;
+        }
+
+        .edit-btn {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .edit-btn:hover {
+          color: #64b5f6;
+        }
+
+        .remove-btn {
+          border-color: #2c343b;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .device-item,
+        .thread-slider-container,
+        .radio-group,
+        .memory-estimation,
+        .drive-card,
+        .advanced-content {
+          background: #20262c;
+          border-color: #2c343b;
+        }
+
+        .device-icon {
+          background: #20262c;
+        }
+
+        .thread-input input,
+        .input-field,
+        .form-group input,
+        .form-group select,
+        .gib-input input {
+          background: #1c2126;
+          border-color: #2c343b;
+          color: #d6dde3;
+        }
+
+        .input-field:disabled {
+          background: #20262c;
+        }
+
+        .thread-max,
+        .hint-text,
+        .unavailable-message .configured-size,
+        .drive-refresh,
+        .drive-remove,
+        .drive-controls .gib-input .unit,
+        .segment.free {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .benchmark-btn {
+          background: #20262c;
+          border-color: #2c343b;
+          color: #d6dde3;
+        }
+
+        .benchmark-btn:hover:not(:disabled) {
+          background: rgba(33, 150, 243, 0.12);
+          border-color: #64b5f6;
+        }
+
+        .redo-btn {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .redo-btn:hover:not(:disabled) {
+          background: rgba(255, 255, 255, 0.08);
+          color: #d6dde3;
+        }
+
+        .benchmark-progress,
+        .slider,
+        .capacity-badge {
+          background: #20262c;
+        }
+
+        .radio-label-sub.wallet-recommended {
+          color: #64b5f6;
+        }
+
+        .memory-total {
+          border-top-color: #2c343b;
+        }
+
+        .toggle-desc {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .drives-summary {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .drives-summary .summary-value.total {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .capacity-badge {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .drive-refresh,
+        .drive-remove {
+          border-color: #2c343b;
+        }
+
+        .segment-bar {
+          border-color: #2c343b;
+          background: #20262c;
+        }
+
+        .segment.free {
+          background: #20262c;
+        }
+
+        .drive-controls .gib-input input {
+          border-color: #2c343b;
+        }
+
+        .info-box {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .info-box strong {
+          color: #64b5f6;
+        }
+
+        .btn-secondary,
+        .btn-ghost {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .btn-secondary {
+          color: #d6dde3;
+        }
+
+        .btn-ghost {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-secondary:hover,
+        .btn-ghost:hover {
+          background: #20262c;
+        }
+
+        .modal {
+          background: #1c2126;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-footer {
+          background: #20262c;
+          border-top-color: #2c343b;
+        }
+
+        .mode-tabs {
+          border-color: #2c343b;
+        }
+
+        .mode-tab {
+          background: #20262c;
+          border-right-color: #2c343b;
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .mode-tab:hover {
+          background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Flatten the Phoenix-blue gradients on dark surfaces. */
+        .header,
+        .section-header,
+        .modal-header {
+          background: #1c2126;
+        }
+
+        .benchmark-progress .progress-bar {
+          background: #2196f3;
+        }
+
+        .segment.existing {
+          background: #4caf50;
+        }
+
+        .segment.unfinished {
+          background: #9c27b0;
+        }
+
+        .segment.other {
+          background: #757575;
+        }
+
+        .segment.allocated {
+          background: #2196f3;
+        }
+      }
     `,
   ],
 })

@@ -448,13 +448,15 @@ interface NavGroup {
       }
 
       :host-context(.dark-theme) {
+        /* Flat calm sidenav (Satchel style) — no navy gradient. */
         .sidenav {
-          background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+          background: #181b1f;
+          border-right: 1px solid #2c343b;
         }
 
         .main-content,
         .page-wrapper {
-          background: #303030;
+          background: #14171a;
         }
       }
     `,

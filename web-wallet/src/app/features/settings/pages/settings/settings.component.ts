@@ -16,6 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatRadioModule } from '@angular/material/radio';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,12 +38,14 @@ import { WalletActions } from '../../../../store/wallet/wallet.actions';
 import {
   selectNodeConfig,
   selectNotifications,
+  selectTheme,
 } from '../../../../store/settings/settings.selectors';
 import { BtcxWalletService } from '../../../../core/services/btcx-wallet.service';
 import { ElectrumServersEditorComponent } from '../../../../shared/components/electrum-servers-editor/electrum-servers-editor.component';
 import {
   NodeConfig,
   NotificationSettings,
+  Theme,
   getDefaultRpcPort,
   getDefaultDataDirectory,
   defaultNodeConfig,
@@ -142,6 +145,7 @@ function withListenPort(listenAddress: string, port: number): string {
     MatInputModule,
     MatSelectModule,
     MatRadioModule,
+    MatButtonToggleModule,
     MatSlideToggleModule,
     MatButtonModule,
     MatIconModule,
@@ -165,6 +169,37 @@ function withListenPort(listenAddress: string, port: number): string {
       <!-- Tab Content -->
       <div class="settings-content">
         <mat-tab-group animationDuration="200ms" (selectedTabChange)="onTabChange($event)">
+          <!-- Tab: Appearance -->
+          <mat-tab [label]="'appearance' | i18n">
+            <div class="tab-content">
+              <div class="config-container">
+                <div class="config-section">
+                  <h3 class="section-title">{{ 'theme' | i18n }}</h3>
+                  <p class="section-hint">{{ 'theme_hint' | i18n }}</p>
+                  <mat-button-toggle-group
+                    class="theme-toggle-group"
+                    [value]="theme()"
+                    (change)="setTheme($event.value)"
+                    aria-label="Theme"
+                  >
+                    <mat-button-toggle value="light">
+                      <mat-icon>light_mode</mat-icon>
+                      {{ 'theme_light' | i18n }}
+                    </mat-button-toggle>
+                    <mat-button-toggle value="dark">
+                      <mat-icon>dark_mode</mat-icon>
+                      {{ 'theme_dark' | i18n }}
+                    </mat-button-toggle>
+                    <mat-button-toggle value="system">
+                      <mat-icon>brightness_auto</mat-icon>
+                      {{ 'theme_system' | i18n }}
+                    </mat-button-toggle>
+                  </mat-button-toggle-group>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+
           <!-- Tab 1: Node Configuration -->
           <mat-tab [label]="'node_configuration' | i18n">
             <div class="tab-content">
@@ -1215,6 +1250,29 @@ function withListenPort(listenAddress: string, port: number): string {
         margin: 0 0 16px 0;
       }
 
+      .section-hint {
+        margin: -8px 0 16px 0;
+        font-size: 13px;
+        color: rgba(0, 0, 0, 0.6);
+      }
+
+      .theme-toggle-group {
+        width: 100%;
+        max-width: 420px;
+
+        .mat-icon {
+          margin-right: 6px;
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          vertical-align: middle;
+        }
+
+        .mat-button-toggle {
+          flex: 1;
+        }
+      }
+
       .advanced-header {
         display: flex;
         align-items: center;
@@ -1909,6 +1967,185 @@ function withListenPort(listenAddress: string, port: number): string {
           }
         }
       }
+
+      /* Dark theme — this page hardcodes light surfaces, so repaint the
+         page background, tab chrome and every card/surface across all tabs
+         for the dark scheme. Calm raised surface (#1c2126) over the #14171a
+         body set in styles.scss; the Material tab labels already pick up the
+         dark foreground, they were just sitting on a light page. */
+      :host-context(.dark-theme) {
+        .settings-page {
+          background: #14171a;
+        }
+
+        /* Flatten the Phoenix gradient header to a calm flat bar
+           (Satchel style); the title + back button stay light. */
+        .settings-header {
+          background: #1c2126;
+          border-bottom: 1px solid #2c343b;
+          box-shadow: none;
+        }
+
+        .config-section {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .section-title {
+          color: rgba(255, 255, 255, 0.7);
+        }
+
+        .section-hint,
+        .section-description {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Advanced-options collapse toggle (dark text on a light grey pill) */
+        .advanced-header .collapse-toggle {
+          background: rgba(255, 255, 255, 0.06);
+          color: rgba(255, 255, 255, 0.7);
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.12);
+          }
+        }
+
+        .custom-args-section {
+          border-top-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .custom-args-title {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-args-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-args-empty {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .test-result-details {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .danger-actions,
+        .wif-import-section {
+          background: #1c2126;
+          border-color: #2c343b;
+        }
+
+        .danger-warning {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .danger-action-info {
+          strong {
+            color: #d6dde3;
+          }
+
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .wif-import-section {
+          .section-title {
+            color: rgba(255, 255, 255, 0.7);
+          }
+
+          .section-description {
+            color: rgba(255, 255, 255, 0.6);
+
+            strong {
+              color: #d6dde3;
+            }
+          }
+        }
+
+        .wif-preview {
+          .preview-label {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .preview-value {
+            background: rgba(255, 255, 255, 0.08);
+          }
+        }
+
+        .node-status-card,
+        .debug-path,
+        .debug-system-info {
+          background: #20262c;
+        }
+
+        .status-row {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .status-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .node-not-installed {
+          mat-icon {
+            color: rgba(255, 255, 255, 0.4);
+          }
+
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .debug-info-header mat-icon {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-description {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-path {
+          color: #d6dde3;
+        }
+
+        .debug-file-item {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .debug-file-label {
+          color: #d6dde3;
+        }
+
+        .debug-file-name {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-info-row {
+          border-bottom-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .debug-info-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-info-value {
+          color: #d6dde3;
+        }
+
+        .notification-master {
+          border-bottom-color: #2c343b;
+        }
+
+        .test-result.success {
+          background: rgba(76, 175, 80, 0.14);
+        }
+
+        .test-result.error {
+          background: rgba(244, 67, 54, 0.14);
+        }
+      }
     `,
   ],
 })
@@ -1933,6 +2170,9 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   /** True while a remote-mode legacy (v30) re-probe is in flight. */
   readonly rescanningLegacy = signal(false);
+
+  /** Current theme preference (light/dark/system), kept in step with the store. */
+  readonly theme = signal<Theme>('system');
 
   // Managed node state
   nodeMode = signal<NodeMode>('managed');
@@ -2116,6 +2356,17 @@ export class SettingsComponent implements OnInit, OnDestroy {
       .subscribe(notifications => {
         this.notifications = { ...notifications };
       });
+
+    // Track theme preference from store
+    this.store
+      .select(selectTheme)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(theme => this.theme.set(theme));
+  }
+
+  /** Persist the chosen theme; ThemeService repaints the app reactively. */
+  setTheme(theme: Theme): void {
+    this.store.dispatch(SettingsActions.setTheme({ theme }));
   }
 
   ngOnDestroy(): void {

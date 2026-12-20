@@ -297,7 +297,7 @@ const DRAG_SLOP_PX = 8;
       }
 
       :host-context(.dark-theme) .swipe-row {
-        background: #424242;
+        background: #1c2126;
 
         &.active {
           background: #465058;

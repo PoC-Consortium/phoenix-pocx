@@ -2,6 +2,7 @@ import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import {
   Network,
   LanguageCode,
+  Theme,
   SettingsState,
   NodeConfig,
   NotificationSettings,
@@ -32,6 +33,7 @@ export const SettingsActions = createActionGroup({
 
     // Display
     'Set Language': props<{ language: LanguageCode }>(),
+    'Set Theme': props<{ theme: Theme }>(),
 
     // Preferences
     'Set Default Address Type': props<{

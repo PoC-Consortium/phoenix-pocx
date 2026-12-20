@@ -280,6 +280,12 @@ export interface SendConfirmDialogData {
           color: #ffffff;
         }
 
+        .confirm-message,
+        .detail-row .label,
+        .note {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
         .value .detail-sub {
           color: #aaa;
         }

@@ -771,6 +771,87 @@ import { ElectrumServerListComponent } from '../../shared/components/electrum-se
           }
         }
       }
+
+      /* Dark theme — repaint the toolbar chrome. Status colours (green/
+         amber/red/blue) read fine on dark and are left untouched. */
+      :host-context(.dark-theme) {
+        .toolbar {
+          background-color: #1c2126 !important;
+          color: #d6dde3 !important;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .toolbar-content {
+          color: #d6dde3;
+        }
+
+        .toolbar-separator {
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        .secondary-text,
+        .pocket-item-balance {
+          color: rgba(255, 255, 255, 0.55);
+        }
+
+        .wallet-button .wallet-selector-content {
+          .wallet-icon {
+            color: rgba(255, 255, 255, 0.55);
+
+            &.has-wallet {
+              color: #d6dde3;
+            }
+          }
+
+          .wallet-name {
+            color: #d6dde3;
+          }
+        }
+
+        .lang-button .lang-name-text {
+          color: #d6dde3;
+        }
+
+        .status-indicator mat-icon {
+          /* Dim the idle/off state so it clearly recedes, and brighten the
+             semantic states so active/connected/error pop on the dark bar
+             (the light-mode #4caf50/#ff9800/#e53935 read too close to the
+             idle grey here — e.g. miner running vs stopped). */
+          color: rgba(255, 255, 255, 0.22);
+
+          &.active,
+          &.wallet-status-locked,
+          &.clock-ok,
+          &.node-ok,
+          &.electrum-healthy {
+            color: #69f0ae;
+          }
+
+          &.wallet-status-unlocked,
+          &.clock-warning,
+          &.node-warning,
+          &.electrum-degraded {
+            color: #ffb74d;
+          }
+
+          &.clock-critical,
+          &.node-critical,
+          &.electrum-down {
+            color: #ff5c5c;
+          }
+
+          &.electrum-connecting {
+            color: rgba(255, 255, 255, 0.38);
+          }
+        }
+
+        @include bp.phone {
+          .wallet-button .wallet-icon.has-wallet {
+            color: rgba(255, 255, 255, 0.55);
+          }
+        }
+      }
     `,
   ],
 })

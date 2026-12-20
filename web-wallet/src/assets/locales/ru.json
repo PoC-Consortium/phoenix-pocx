@@ -1253,5 +1253,11 @@
   "scan": "Сканировать",
   "upgrade_seed_mismatch": "Эта фраза восстановления не соответствует данному кошельку. Введите точную seed-фразу, из которой был создан этот кошелек.",
   "show_passphrase": "Показать парольную фразу",
-  "hide_passphrase": "Скрыть парольную фразу"
+  "hide_passphrase": "Скрыть парольную фразу",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

@@ -1253,5 +1253,11 @@
   "scan": "Skenovat",
   "upgrade_seed_mismatch": "Tato obnovovací fráze neodpovídá této peněžence. Zadejte přesně ten seed, ze kterého byla tato peněženka vytvořena.",
   "show_passphrase": "Zobrazit heslo",
-  "hide_passphrase": "Skrýt heslo"
+  "hide_passphrase": "Skrýt heslo",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "theme_hint": "Choose how Phoenix looks.",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "System"
 }

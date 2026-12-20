@@ -48,7 +48,8 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
   template: `
     <div class="setup-container">
       <div class="logo-container">
-        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo" />
+        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo logo-light" />
+        <img src="assets/images/logos/phoenix_trans_dark.svg" alt="Phoenix" class="logo logo-dark" />
       </div>
 
       <div class="setup-box">
@@ -353,6 +354,10 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
       .logo {
         width: 140px;
         height: auto;
+      }
+
+      .logo-dark {
+        display: none;
       }
 
       .setup-box {
@@ -803,6 +808,170 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
         }
         to {
           transform: rotate(360deg);
+        }
+      }
+
+      :host-context(.dark-theme) {
+        .setup-container {
+          background: #14171a;
+        }
+
+        /* Swap to the blue-wing logo variant so the dark navy wing is visible. */
+        .logo-light {
+          display: none;
+        }
+
+        .logo-dark {
+          display: inline-block;
+        }
+
+        .setup-box {
+          background: #1c2126;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .box-header {
+          border-bottom: 1px solid #2c343b;
+
+          h2 {
+            color: #d6dde3;
+          }
+        }
+
+        .intro-text {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .mode-option {
+          border: 1px solid #2c343b;
+        }
+
+        .mode-option:hover {
+          background: rgba(255, 255, 255, 0.04);
+        }
+
+        .mode-icon {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .mode-title {
+          color: #d6dde3;
+        }
+
+        .testnet-toggle {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .advanced-section,
+        .remote-section {
+          border: 1px solid #2c343b;
+        }
+
+        .remote-section .section-header,
+        .advanced-section .section-header {
+          background: #20262c;
+        }
+
+        .remote-section .section-title,
+        .advanced-section .section-title {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .advanced-section .collapse-toggle {
+          background: rgba(255, 255, 255, 0.06);
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .advanced-section .collapse-toggle:hover {
+          background: rgba(255, 255, 255, 0.12);
+        }
+
+        .port-field {
+          .port-label {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          input {
+            background: #1c2126;
+            color: #d6dde3;
+            border: 1px solid #2c343b;
+          }
+        }
+
+        .port-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .mode-desc {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .box-actions {
+          border-top: 1px solid #2c343b;
+          background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-container {
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          h3 {
+            color: #d6dde3;
+          }
+        }
+
+        .verified-hint {
+          color: rgba(255, 255, 255, 0.6) !important;
+        }
+
+        .download-icon {
+          color: rgba(255, 255, 255, 0.38);
+        }
+
+        .source-hint {
+          color: rgba(255, 255, 255, 0.38) !important;
+        }
+
+        .release-title .version {
+          color: #d6dde3;
+        }
+
+        .release-details {
+          background: #20262c;
+        }
+
+        .detail-row {
+          border-bottom: 1px solid #2c343b;
+        }
+
+        .detail-row .label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .detail-row .value {
+          color: #d6dde3;
+        }
+
+        .detail-row .sha-value {
+          color: rgba(255, 255, 255, 0.4) !important;
+        }
+
+        .progress-stage {
+          color: #d6dde3;
+        }
+
+        .progress-details {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .error-message {
+          background: rgba(244, 67, 54, 0.14);
+          color: #f44336;
+        }
+
+        .version-info {
+          color: rgba(255, 255, 255, 0.6);
         }
       }
     `,

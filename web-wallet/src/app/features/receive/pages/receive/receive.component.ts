@@ -483,11 +483,19 @@ interface AddressInfo {
       /* Dark theme */
       :host-context(.dark-theme) {
         .page-layout {
-          background: #303030;
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .receive-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .single-hint {
@@ -499,15 +507,23 @@ interface AddressInfo {
         }
 
         .info-value-row {
-          background: #333;
+          background: #14171a;
 
           &:hover {
-            background: #3a3a3a;
+            background: #20262c;
           }
         }
 
         .address-value {
           color: #90caf9;
+        }
+
+        .uri-value {
+          color: #64b5f6;
+        }
+
+        .loading-inline {
+          color: rgba(255, 255, 255, 0.6);
         }
 
         .optional-fields {

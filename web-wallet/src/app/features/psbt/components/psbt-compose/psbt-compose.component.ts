@@ -1259,7 +1259,7 @@ const UTXO_PAGE_SIZE = 10;
       // Dark theme
       :host-context(.dark-theme) {
         .compose-card {
-          background: #424242;
+          background: #1c2126;
         }
 
         .section-title,
@@ -1298,6 +1298,77 @@ const UTXO_PAGE_SIZE = 10;
         .error-banner {
           background: #4a0000;
           color: #ff8a80;
+        }
+
+        .section-aside,
+        .utxo-meta,
+        .pager-range,
+        .selection-summary,
+        .empty-hint,
+        .contact-address,
+        .option-info .option-hint,
+        .summary-grid .summary-label,
+        .summary-note,
+        .segmented button {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-icon {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .op-button,
+        .fee-chip b,
+        .selection-summary b {
+          color: #d6dde3;
+        }
+
+        .utxo-row .checkbox {
+          border-color: #2c343b;
+        }
+
+        .square-button {
+          border-color: #2c343b;
+
+          mat-icon {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          &:hover:not([disabled]) {
+            background: rgba(255, 255, 255, 0.04);
+
+            mat-icon {
+              color: #d6dde3;
+            }
+          }
+        }
+
+        .add-button {
+          color: #d6dde3;
+          border-color: #2c343b;
+
+          mat-icon {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.38);
+          }
+        }
+
+        .change-row,
+        .option-row {
+          border-color: #2c343b;
+        }
+
+        .fee-chip .tune-icon,
+        .refresh-button mat-icon {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .actions-row {
+          border-top-color: #2c343b;
         }
       }
 

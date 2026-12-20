@@ -199,6 +199,9 @@ type FilterType = 'all' | 'info' | 'warn' | 'error';
           background: #1e1e1e;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
+        .section-header {
+          background: #1c2126;
+        }
         .log-entry {
           border-bottom-color: rgba(255, 255, 255, 0.05);
         }
