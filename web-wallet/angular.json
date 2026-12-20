@@ -76,7 +76,8 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "polyfills": ["zone.js", "@angular/compiler"]
             }
           },
           "defaultConfiguration": "production"
