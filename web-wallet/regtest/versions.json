@@ -1,0 +1,30 @@
+{
+  "bitcoind": {
+    "repo": "PoC-Consortium/bitcoin",
+    "tag": "v31.3.1-pocx",
+    "assets": {
+      "windows-x86_64": {
+        "name": "bitcoin-31.3.1-pocx-win64.zip",
+        "sha256": "17d8dcddca2fd6478cf4787f8f13106fd585064e252706a697d35ccd272b5b16"
+      },
+      "linux-x86_64": {
+        "name": "bitcoin-31.3.1-pocx-x86_64-linux-gnu.tar.gz",
+        "sha256": "a8df664c853bc8c6c660b94cd6908ccec46e863dd131c8dcca8a2c42de3ba506"
+      }
+    }
+  },
+  "electrs": {
+    "repo": "PoC-Consortium/electrs-btcx",
+    "tag": "v0.11.1-btcx.1",
+    "assets": {
+      "windows-x86_64": {
+        "name": "electrs-btcx-v0.11.1-btcx.1-x86_64-windows.zip",
+        "sha256": "d2a59692df17152e2d627570233151d62ed6fa9adb7067c7dc99112f04819018"
+      },
+      "linux-x86_64": {
+        "name": "electrs-btcx-v0.11.1-btcx.1-x86_64-linux-gnu.tar.gz",
+        "sha256": "d1ae81c2564f5f4bf42bcca8b425877098d9ec0d45557ec76e19fae659ad42cb"
+      }
+    }
+  }
+}

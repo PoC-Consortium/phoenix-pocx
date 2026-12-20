@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "org.pocx.phoenix.storagepermission"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24

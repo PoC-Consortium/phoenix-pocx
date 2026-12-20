@@ -50,7 +50,7 @@ pub fn btcx_wallet_status(
 pub fn btcx_wallet_generate_mnemonic(
     state: State<'_, SharedBtcxWalletState>,
 ) -> Result<String, String> {
-    state.with_seed(|s| s.generate_mnemonic(24).map_err(|e| format!("{e:#}")))
+    state.with_seed(|_| seedstore::SeedStore::generate_mnemonic(24).map_err(|e| format!("{e:#}")))
 }
 
 /// Resolve + validate the wallet name of a create/restore: an explicit
@@ -767,12 +767,6 @@ pub fn rescan_legacy_impl(
 ) -> Result<BtcxV30MigrationResult, String> {
     let config = state.get_config();
     let network = config.network;
-
-    // No legacy branch to rescan off-mainnet — testnet/regtest are coin
-    // type 1' end to end.
-    if network != WalletNetwork::Mainnet {
-        return migration_result(state, V30MigrationOutcome::Noop, None, None);
-    }
 
     if state.active_source(&config) == WalletSourceCfg::Descriptor {
         return migration_result(
@@ -2476,7 +2470,7 @@ pub async fn btcx_psbt_wallet_process(
     blocking(move || super::psbt::wallet_process(&state, &psbt_base64)).await
 }
 
-/// Finalize a PSBT's wallet-owned inputs — client-side `finalizepsbt`.
+/// Finalize a PSBT — client-side `finalizepsbt`. Needs no open wallet.
 /// When every input ends up final the raw tx hex is included.
 #[tauri::command]
 pub async fn btcx_psbt_finalize(
@@ -2492,6 +2486,13 @@ pub async fn btcx_psbt_finalize(
 #[tauri::command]
 pub fn btcx_psbt_combine(psbts: Vec<String>) -> Result<String, String> {
     super::psbt::combine(&psbts)
+}
+
+/// Join several distinct PSBTs into one transaction — client-side
+/// `joinpsbts`. Pure; needs no wallet.
+#[tauri::command]
+pub fn btcx_psbt_join(psbts: Vec<String>) -> Result<String, String> {
+    super::psbt::join(&psbts)
 }
 
 /// Compose a funded, UNSIGNED PSBT from the open wallet — client-side
@@ -2555,6 +2556,22 @@ pub fn btcx_electrum_health(
         });
     }
     Ok(snapshots)
+}
+
+/// Forget the pinned TLS certificate of a self-signed `ssl://` Electrum
+/// server, so the next connection pins whatever it presents. The server
+/// list's "reset certificate" action — offered when a pinned certificate
+/// changed and the connection fails closed. Returns whether a pin existed.
+#[tauri::command]
+pub fn btcx_electrum_forget_pin(url: String) -> Result<bool, String> {
+    electrum_forget_pin_impl(&url)
+}
+
+/// Seam behind [`btcx_electrum_forget_pin`].
+pub fn electrum_forget_pin_impl(url: &str) -> Result<bool, String> {
+    let report =
+        electrum_btcx::backend::manage_tls_pin(url.trim(), true).map_err(|e| format!("{e:#}"))?;
+    Ok(!report["fingerprint"].is_null())
 }
 
 /// Result of a live Electrum server probe (`btcx_electrum_probe`).
@@ -2731,6 +2748,37 @@ mod tests {
         state.close_runtime();
         std::env::remove_var("PHOENIX_DATA_DIR");
         std::env::remove_var("PACT_DISABLE_KEYRING");
+    }
+
+    /// Electrum TLS pins live under the wallet data dir, and the server
+    /// list's "reset certificate" action removes exactly that server's pin.
+    #[test]
+    fn electrum_tls_pins_live_in_the_wallet_dir_and_can_be_forgotten() {
+        use bitcoin::hashes::{sha256, Hash};
+        let _guard = DATA_DIR_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        std::env::set_var("PHOENIX_DATA_DIR", dir.path());
+        let _state = super::super::state::create_btcx_wallet_state();
+
+        // No pin yet: nothing to forget (this also creates the pin dir).
+        assert!(!electrum_forget_pin_impl("ssl://Self.Signed.example:50002").unwrap());
+        let pins = BtcxWalletConfig::wallet_dir().join("tls-pins");
+        assert!(pins.starts_with(dir.path()) && pins.is_dir());
+
+        // A pin as the TLS verifier writes it: file named by the hash of the
+        // lower-cased host:port.
+        let pin = pins.join(sha256::Hash::hash(b"self.signed.example:50002").to_string());
+        std::fs::write(&pin, "00".repeat(32)).unwrap();
+        let other = pins.join(sha256::Hash::hash(b"other.example:50002").to_string());
+        std::fs::write(&other, "11".repeat(32)).unwrap();
+
+        assert!(electrum_forget_pin_impl(" ssl://Self.Signed.example:50002 ").unwrap());
+        assert!(!pin.exists(), "the pin is gone");
+        assert!(other.exists(), "other servers keep theirs");
+        // Only ssl:// endpoints have pins.
+        assert!(electrum_forget_pin_impl("tcp://127.0.0.1:50001").is_err());
+
+        std::env::remove_var("PHOENIX_DATA_DIR");
     }
 
     /// The segwit-only assignment gate: BIP-84 (either coin type — the
@@ -3271,7 +3319,7 @@ mod tests {
     }
 
     /// The rescan's OFFLINE early-return paths (everything before the
-    /// probe): off-mainnet no-op, descriptor no-op, passphrase defer.
+    /// probe): descriptor no-op, passphrase defer.
     #[test]
     fn rescan_legacy_offline_early_returns() {
         let _guard = DATA_DIR_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -3279,16 +3327,7 @@ mod tests {
         std::env::set_var("PHOENIX_DATA_DIR", dir.path());
         std::env::set_var("PACT_DISABLE_KEYRING", "1");
 
-        // (1) Off-mainnet: no legacy branch exists — no-op before anything.
-        let state = offline_regtest_state();
-        create_wallet_impl(&state, None, MNEMONIC_24, None, "", Some("w".into()), None).unwrap();
-        assert_eq!(
-            rescan_legacy_impl(&state, None).unwrap().outcome,
-            V30MigrationOutcome::Noop
-        );
-        state.close_runtime();
-
-        // (2) Mainnet, passphrase-encrypted seed: DEFERS before the probe —
+        // (1) Mainnet, passphrase-encrypted seed: DEFERS before the probe —
         // a v30 pocket could not inherit the passphrase protection.
         let dir = tempfile::tempdir().unwrap();
         std::env::set_var("PHOENIX_DATA_DIR", dir.path());

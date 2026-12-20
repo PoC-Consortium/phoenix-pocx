@@ -21,6 +21,11 @@
 //! Wire DTOs are snake_case to match the node RPCs exactly — the Angular
 //! forging page consumes either backend through one interface.
 
+// bdk_wallet 3.2 deprecates wallet-held signing keys (`Wallet::sign`,
+// `LoadParams::extract_keys`); both work throughout 3.x. Moving to
+// caller-owned signers is a follow-up before bdk 4, together with btcx.
+#![allow(deprecated)]
+
 use bdk_wallet::{SignOptions, TxOrdering};
 use bitcoin::hashes::Hash;
 use bitcoin::script::PushBytesBuf;
@@ -541,8 +546,9 @@ fn derive_status(
             AssignmentStatusDto {
                 plot_address: plot_address.to_string(),
                 height: tip,
-                // The node reports has_assignment=false again once REVOKED.
-                has_assignment: state != "REVOKED",
+                // Like the node (v31.3-pocx): an assignment RECORD exists in
+                // every state but UNASSIGNED — REVOKED included.
+                has_assignment: true,
                 state,
                 forging_address,
                 assignment_txid: Some(assign.txid.clone()),
@@ -682,7 +688,10 @@ mod tests {
         assert_eq!(s.revocation_effective_height, Some(118));
         let s = status(118, &events);
         assert_eq!(s.state, "REVOKED");
-        assert!(!s.has_assignment, "REVOKED reads as no active assignment");
+        assert!(
+            s.has_assignment,
+            "the node keeps reporting the record once REVOKED"
+        );
     }
 
     #[test]

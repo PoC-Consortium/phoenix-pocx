@@ -39,6 +39,11 @@
 //! factored into [`probe_branch_hits`] / [`select_restore_policy`] with
 //! the history lookup injected, so it is unit-testable without a server.
 
+// bdk_wallet 3.2 deprecates wallet-held signing keys (`Wallet::sign`,
+// `LoadParams::extract_keys`); both work throughout 3.x. Moving to
+// caller-owned signers is a follow-up before bdk 4, together with btcx.
+#![allow(deprecated)]
+
 use anyhow::{anyhow, Context, Result};
 use bdk_wallet::rusqlite::Connection;
 use bdk_wallet::{KeychainKind, Wallet};
@@ -193,8 +198,8 @@ fn open_wallet_with_descriptors(
 /// The restore-probe candidates for a network, in probe order (see module
 /// docs). The current (asset) coin type is probed first so a wallet with
 /// history on both it and the legacy branch reopens on the modern one; the
-/// distinct legacy branch follows. Testnet/regtest have no separate legacy
-/// branch (current == legacy == 1'), so they probe just the two families
+/// distinct legacy branch (coin type 0', every network) follows. Should a
+/// network ever have current == legacy, it probes just the two families
 /// at coin type 1'.
 pub fn probe_candidates(network: WalletNetwork) -> Vec<DescriptorPolicy> {
     let asset = network.asset_coin_type();
@@ -446,18 +451,20 @@ mod tests {
     }
 
     #[test]
-    fn probe_candidates_testnet_is_coin_type_1_only() {
-        // Testnet/regtest use the shared SLIP-44 coin type 1' for both new
-        // and legacy — there is no distinct legacy branch, so only the two
-        // families at 1' are probed (no COIN_BTCX, no coin-0).
+    fn probe_candidates_testnet_is_coin_type_1_then_legacy_0() {
+        // Testnet/regtest: current = the shared SLIP-44 testnet coin type
+        // 1' (never COIN_BTCX), then the same legacy coin-0 branches as
+        // mainnet — parity with the Core-mode restore scan.
         for network in [WalletNetwork::Testnet, WalletNetwork::Regtest] {
             assert_eq!(
                 probe_candidates(network),
                 vec![
                     policy(DescriptorKindCfg::Bip84, 1),
                     policy(DescriptorKindCfg::Bip86, 1),
+                    policy(DescriptorKindCfg::Bip84, 0),
+                    policy(DescriptorKindCfg::Bip86, 0),
                 ],
-                "{network:?} must probe only coin type 1'",
+                "{network:?}",
             );
         }
     }

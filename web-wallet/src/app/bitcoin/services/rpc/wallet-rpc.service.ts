@@ -8,14 +8,10 @@ export interface WalletInfo {
   walletname: string;
   walletversion: number;
   format: string;
-  balance: number;
-  unconfirmed_balance: number;
-  immature_balance: number;
   txcount: number;
   keypoolsize: number;
   keypoolsize_hd_internal?: number;
   unlocked_until?: number;
-  paytxfee: number;
   private_keys_enabled: boolean;
   avoid_reuse: boolean;
   scanning: boolean | { duration: number; progress: number };
@@ -184,8 +180,17 @@ export interface DecodedPsbt {
       amount: number;
       scriptPubKey: { asm: string; hex: string; type: string; address?: string };
     };
-    non_witness_utxo?: { txid: string };
+    /** The full previous transaction (legacy inputs carry only this). */
+    non_witness_utxo?: {
+      txid: string;
+      vout?: Array<{
+        value: number;
+        n: number;
+        scriptPubKey: { asm: string; hex: string; type: string; address?: string };
+      }>;
+    };
     partial_signatures?: Record<string, string>;
+    taproot_key_path_sig?: string;
     final_scriptSig?: { asm: string; hex: string };
     final_scriptwitness?: string[];
     witness_script?: { asm: string; hex: string; type: string };
@@ -500,8 +505,9 @@ export class WalletRpcService {
         options.comment ?? '',
         options.subtractFeeFrom ?? [],
         options.replaceable ?? true,
-        options.confTarget ?? 6,
-        'unset',
+        // The node rejects conf_target together with fee_rate.
+        options.feeRate ? null : (options.confTarget ?? 6),
+        options.feeRate ? null : 'unset',
         options.feeRate ?? null,
       ],
       walletName

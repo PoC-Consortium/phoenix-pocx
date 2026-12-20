@@ -71,16 +71,14 @@ impl WalletNetwork {
         params_btcx::registry::btcx_coin_type(self.params().network)
     }
 
-    /// The legacy (pre-v31) coin type probed for drainable history on this
-    /// network. Only mainnet has a distinct legacy branch: v30 wallets sat
-    /// at coin type 0'. Testnet/regtest only ever used 1' — which is also
-    /// the current coin type — so there is no separate legacy branch and
-    /// nothing to migrate there.
+    /// The legacy (pre-v31) coin type probed for drainable history: coin
+    /// type 0' on EVERY network, the same set the Core-mode restore scans
+    /// (`DescriptorService.generateLegacyRestoreDescriptors`). Real v30
+    /// wallets only ever sat there on mainnet; test networks never used 0'
+    /// (they are 1' end to end), so the probe comes back empty there — it
+    /// is kept so the legacy/migration path can be exercised on regtest.
     pub fn legacy_coin_type(&self) -> u32 {
-        match self {
-            WalletNetwork::Mainnet => 0,
-            WalletNetwork::Testnet | WalletNetwork::Regtest => 1,
-        }
+        0
     }
 }
 
@@ -746,8 +744,8 @@ impl BtcxWalletConfig {
             WalletNetwork::Testnet,
             WalletNetwork::Regtest,
         ] {
-            // Only mainnet has a distinct legacy branch, so only mainnet can
-            // hold machine-generated pairs; elsewhere everything is singleton.
+            // Machine-generated pairs need a legacy branch distinct from the
+            // current one (true on every network today).
             let fold_allowed = net.legacy_coin_type() != net.asset_coin_type();
             let mut names = self.wallet_names(net);
             names.sort_by(|a, b| a.len().cmp(&b.len()).then_with(|| a.cmp(b)));
@@ -1346,9 +1344,9 @@ mod tests {
     }
 
     #[test]
-    fn group_migration_never_folds_off_mainnet() {
-        // Testnet/regtest have no distinct legacy branch, so no machine
-        // pairs can exist — pair-looking names stay singletons.
+    fn group_migration_never_folds_same_coin_type_pairs() {
+        // Pair-looking names whose coin types are not a legacy/current pair
+        // (both at the testnet coin type 1') stay singletons.
         let mut config = BtcxWalletConfig::default();
         let net = WalletNetwork::Testnet;
         config.set_wallet_meta(net, "acct", ungrouped_seed_meta(1));

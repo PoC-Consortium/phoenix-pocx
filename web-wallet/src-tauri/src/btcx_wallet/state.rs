@@ -133,6 +133,9 @@ pub type SharedBtcxWalletState = Arc<BtcxWalletState>;
 /// (single shared seed → named wallets) BEFORE anything can open a store —
 /// sqlite files move freely only while no runtime holds them.
 pub fn create_btcx_wallet_state() -> SharedBtcxWalletState {
+    // Electrum TLS certificate pins live with the wallet data (not in the
+    // crate's default `~/.pact/tls-pins`).
+    electrum_btcx::backend::set_tls_pin_dir(BtcxWalletConfig::wallet_dir().join("tls-pins"));
     let mut config = BtcxWalletConfig::load();
     match config.migrate_legacy_layout() {
         Ok(true) => {

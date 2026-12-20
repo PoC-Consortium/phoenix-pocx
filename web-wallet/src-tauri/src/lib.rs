@@ -1169,6 +1169,8 @@ pub fn run() {
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_psbt_combine,
             #[cfg(feature = "wallet")]
+            btcx_wallet::commands::btcx_psbt_join,
+            #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_wallet_create_funded_psbt,
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_wallet_commit_tx,
@@ -1179,6 +1181,8 @@ pub fn run() {
             btcx_wallet::commands::btcx_electrum_health,
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_electrum_probe,
+            #[cfg(feature = "wallet")]
+            btcx_wallet::commands::btcx_electrum_forget_pin,
             #[cfg(feature = "wallet")]
             btcx_wallet::commands::btcx_chain_info,
             write_text_file,

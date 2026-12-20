@@ -544,13 +544,19 @@ export class WalletManagerService {
 
       // The "current" coin type is per-network (mainnet: BTCX; testnet/
       // regtest: 1'). A UTXO on the current branch is not legacy.
-      const currentCoinType = this.nodeService.network() === 'mainnet' ? BTCX_COIN_TYPE : 1;
+      // "Current" is exactly the set of branches this wallet is created
+      // on; everything else that holds coins is legacy.
+      const currentBranches = new Set(
+        pocxSet.descriptors
+          .map(d => parseBranchFromDescriptor(d.descriptor)?.label)
+          .filter((label): label is string => !!label)
+      );
       const legacy = new Set<string>();
       const pocx = new Set<string>();
       for (const unspent of result.unspents) {
         const branch = parseBranchFromDescriptor(unspent.desc);
         if (!branch) continue;
-        (branch.coinType === currentCoinType ? pocx : legacy).add(branch.label);
+        (currentBranches.has(branch.label) ? pocx : legacy).add(branch.label);
       }
       return {
         importLegacy: legacy.size > 0,
@@ -602,10 +608,11 @@ export class WalletManagerService {
       });
 
       const timestamp = rescanToTimestamp(options.rescan);
+      // The node refuses a label on a ranged descriptor (xpub…/*).
       const importSet = options.descriptors.map(desc => ({
         desc,
         timestamp,
-        label: 'watch',
+        ...(desc.includes('*') ? {} : { label: 'watch' }),
       }));
 
       const importResults = await this.walletRpc.importDescriptors(options.walletName, importSet);

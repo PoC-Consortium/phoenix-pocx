@@ -77,7 +77,7 @@ export interface MultisigDescriptors {
  * registered BTCX coin type (`0x504F4358`) on mainnet and at the shared
  * SLIP-44 testnet coin type (1') on testnet/regtest — matching the Rust BDK
  * backend's `WalletNetwork::asset_coin_type`. Restores add the historic
- * coin-0'/1' branches explicitly (see `generateLegacyRestoreDescriptors`).
+ * coin-0' branches explicitly (see `generateLegacyRestoreDescriptors`).
  */
 export interface DescriptorOptions {
   passphrase?: string;
@@ -198,32 +198,26 @@ export class DescriptorService {
   }
 
   /**
-   * The LEGACY descriptor sets a restored seed may have pre-BTCX-coin-type
-   * history on:
+   * The LEGACY descriptor set a restored seed may have pre-BTCX-coin-type
+   * history on: 44'/49'/84'/86' at coin type 0' (the v30 desktop wallet).
    *
-   * - legacy desktop, mainnet era: 44'/49'/84'/86' at coin type 0'
-   * - legacy desktop, testnet era: the same purposes at 1' (testnet only)
+   * Coin type 1' is NOT legacy on any network: on test networks it IS the
+   * current branch (SLIP-44 "testnet, all coins" — see
+   * `generateNewWalletDescriptors`), exactly as on the BDK side
+   * (`WalletNetwork::legacy_coin_type`).
    *
    * A restore does NOT import these blindly: the wallet manager first
    * checks the UTXO set (`scantxoutset`) and only imports the legacy set —
    * inactive, i.e. watched/spendable but never address-generating — when
    * coins actually live there. New receive AND change addresses always
-   * come from the active BTCX-coin-type branches
-   * (`generateNewWalletDescriptors`), so legacy funds drain into the
+   * come from the active current branches, so legacy funds drain into the
    * modern branch organically as they are spent.
    */
   generateLegacyRestoreDescriptors(
     mnemonic: string,
     options: Pick<DescriptorOptions, 'passphrase' | 'isTestnet' | 'account' | 'addressRange'> = {}
   ): WalletDescriptors {
-    const mainnetEra = this.generateDescriptors(mnemonic, { ...options, coinType: 0 });
-    const descriptors = [...mainnetEra.descriptors];
-    if (options.isTestnet) {
-      descriptors.push(
-        ...this.generateDescriptors(mnemonic, { ...options, coinType: 1 }).descriptors
-      );
-    }
-    return { fingerprint: mainnetEra.fingerprint, descriptors };
+    return this.generateDescriptors(mnemonic, { ...options, coinType: 0 });
   }
 
   /**

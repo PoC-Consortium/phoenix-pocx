@@ -304,13 +304,23 @@ Located in `src-tauri/src/btcx_wallet/`, built on the shared btcx crates
 - **state.rs** — seed store (per active wallet), Electrum pool, one open
   wallet runtime (bdk handle + SyncWorker), `btcx-wallet:sync` emitter
   (height + aggregate health), chain-only Electrum broadcast.
+  Electrum TLS is authenticated by `electrum-btcx`: CA roots first,
+  self-signed servers pinned on first use under `btcx-wallet/tls-pins`
+  (a changed certificate fails closed; the server list's "reset
+  certificate" action = `btcx_electrum_forget_pin`).
 - **manager.rs** — descriptor-explicit wallet open + restore probing.
 - **assignments.rs** — client-side forging assignments: POCX/XCOP OP_RETURN
   build/sign/broadcast via BDK (`TxOrdering::Untouched`, plot-address UTXO
   as ownership proof) and `get_assignment` state derived from Electrum
   script history (delays: 30/720 blocks main+test, 4/8 regtest).
-- **psbt.rs** — client-side decode/analyze/sign/finalize/combine +
-  `walletcreatefundedpsbt` + `btcx_wallet_utxos`.
+- **psbt.rs** — client-side decode/analyze/sign/finalize/combine/join +
+  `walletcreatefundedpsbt` (same options as the Core path: coin control,
+  OP_RETURN, locktime, RBF, subtract-fee, custom change) +
+  `btcx_wallet_utxos`. Finalize is wallet-independent (miniscript finalizes
+  foreign single-sig and k-of-n multisig inputs). The Transaction Builder
+  VIEW is derived by one TS code path for both backends
+  (`PsbtService.assemble` + `psbt-signing.ts`); `psbt-parity.spec.ts` holds
+  real PSBTs as both backends decoded them and asserts the same view.
 - **commands.rs** — all `btcx_wallet_*`/`btcx_psbt_*`/`btcx_electrum_*`
   Tauri commands (wallet registry: list/select/close/delete; health/probe/
   chain-info for the remote-mode UI; `btcx_wallet_first_address` = external
