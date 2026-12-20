@@ -1062,6 +1062,12 @@ type TransactionFilter =
           background: #14171a;
         }
 
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
         .filter-row {
           background: #1c2126;
           border-bottom-color: #2c343b;

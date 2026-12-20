@@ -491,15 +491,19 @@ type PeerRow = PeerInfo & { versionClass: string };
       // Dark theme
       :host-context(.dark-theme) {
         .header {
-          background: linear-gradient(135deg, #1a2f4a 0%, #234567 100%);
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .peers-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .peers-table-container {
-          background: #424242;
+          background: #1c2126;
         }
 
         .peers-table {

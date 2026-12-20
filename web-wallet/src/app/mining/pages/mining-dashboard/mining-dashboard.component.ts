@@ -1721,6 +1721,30 @@ import { OrphanResolutionDialogComponent } from '../../components/orphan-resolut
         .first-run-card p {
           color: rgba(255, 255, 255, 0.6);
         }
+
+        /* Flatten the Phoenix-blue gradients on dark surfaces. The summary
+           cards' light text is designed for a dark fill, so it stays. */
+        .summary-card {
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
+        }
+
+        .section-header {
+          background: #1c2126;
+        }
+
+        .progress-fill.scanning {
+          background: #2196f3;
+        }
+
+        .progress-fill.plotting {
+          background: #ff9800;
+        }
+
+        .progress-fill.stopping {
+          background: #ff5722;
+        }
       }
     `,
   ],

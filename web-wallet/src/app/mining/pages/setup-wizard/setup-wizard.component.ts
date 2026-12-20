@@ -2996,6 +2996,33 @@ interface ChainModalData {
         .mode-tab:hover {
           background: rgba(255, 255, 255, 0.08);
         }
+
+        /* Flatten the Phoenix-blue gradients on dark surfaces. */
+        .header,
+        .section-header,
+        .modal-header {
+          background: #1c2126;
+        }
+
+        .benchmark-progress .progress-bar {
+          background: #2196f3;
+        }
+
+        .segment.existing {
+          background: #4caf50;
+        }
+
+        .segment.unfinished {
+          background: #9c27b0;
+        }
+
+        .segment.other {
+          background: #757575;
+        }
+
+        .segment.allocated {
+          background: #2196f3;
+        }
       }
     `,
   ],

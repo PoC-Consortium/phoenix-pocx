@@ -1517,10 +1517,18 @@ type PsbtView = 'start' | 'compose' | 'doc' | 'success';
 
       // ============ Dark theme ============
       :host-context(.dark-theme) {
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
         .card,
         .success-card,
         .step-indicator {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .step-label.active {
@@ -1528,12 +1536,12 @@ type PsbtView = 'start' | 'compose' | 'doc' | 'success';
         }
 
         .stat {
-          background: #424242;
+          background: #1c2126;
         }
 
         .stats {
-          background: #555;
-          border-top-color: #555;
+          background: #2c343b;
+          border-top-color: #2c343b;
         }
 
         .section-title,

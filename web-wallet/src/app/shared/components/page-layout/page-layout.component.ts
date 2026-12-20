@@ -208,6 +208,14 @@ export interface BreadcrumbItem {
           padding: 16px;
         }
       }
+
+      /* Dark theme: flatten the Phoenix gradient to a calm flat header
+         (Satchel style). Light title/breadcrumbs stay light. */
+      :host-context(.dark-theme) .page-header-section {
+        background: #1c2126;
+        border-bottom: 1px solid #2c343b;
+        box-shadow: none;
+      }
     `,
   ],
 })

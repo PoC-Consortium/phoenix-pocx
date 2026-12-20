@@ -1978,6 +1978,14 @@ function withListenPort(listenAddress: string, port: number): string {
           background: #14171a;
         }
 
+        /* Flatten the Phoenix gradient header to a calm flat bar
+           (Satchel style); the title + back button stay light. */
+        .settings-header {
+          background: #1c2126;
+          border-bottom: 1px solid #2c343b;
+          box-shadow: none;
+        }
+
         .config-section {
           background: #1c2126;
           border-color: #2c343b;
@@ -1987,7 +1995,38 @@ function withListenPort(listenAddress: string, port: number): string {
           color: rgba(255, 255, 255, 0.7);
         }
 
-        .section-hint {
+        .section-hint,
+        .section-description {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Advanced-options collapse toggle (dark text on a light grey pill) */
+        .advanced-header .collapse-toggle {
+          background: rgba(255, 255, 255, 0.06);
+          color: rgba(255, 255, 255, 0.7);
+
+          &:hover {
+            background: rgba(255, 255, 255, 0.12);
+          }
+        }
+
+        .custom-args-section {
+          border-top-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .custom-args-title {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-args-hint {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .custom-args-empty {
+          color: rgba(255, 255, 255, 0.4);
+        }
+
+        .test-result-details {
           color: rgba(255, 255, 255, 0.6);
         }
 
@@ -1997,10 +2036,106 @@ function withListenPort(listenAddress: string, port: number): string {
           border-color: #2c343b;
         }
 
+        .danger-warning {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .danger-action-info {
+          strong {
+            color: #d6dde3;
+          }
+
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .wif-import-section {
+          .section-title {
+            color: rgba(255, 255, 255, 0.7);
+          }
+
+          .section-description {
+            color: rgba(255, 255, 255, 0.6);
+
+            strong {
+              color: #d6dde3;
+            }
+          }
+        }
+
+        .wif-preview {
+          .preview-label {
+            color: rgba(255, 255, 255, 0.6);
+          }
+
+          .preview-value {
+            background: rgba(255, 255, 255, 0.08);
+          }
+        }
+
         .node-status-card,
         .debug-path,
         .debug-system-info {
           background: #20262c;
+        }
+
+        .status-row {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .status-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .node-not-installed {
+          mat-icon {
+            color: rgba(255, 255, 255, 0.4);
+          }
+
+          p {
+            color: rgba(255, 255, 255, 0.6);
+          }
+        }
+
+        .debug-info-header mat-icon {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-description {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-path {
+          color: #d6dde3;
+        }
+
+        .debug-file-item {
+          border-bottom-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .debug-file-label {
+          color: #d6dde3;
+        }
+
+        .debug-file-name {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-info-row {
+          border-bottom-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .debug-info-label {
+          color: rgba(255, 255, 255, 0.6);
+        }
+
+        .debug-info-value {
+          color: #d6dde3;
+        }
+
+        .notification-master {
+          border-bottom-color: #2c343b;
         }
 
         .test-result.success {

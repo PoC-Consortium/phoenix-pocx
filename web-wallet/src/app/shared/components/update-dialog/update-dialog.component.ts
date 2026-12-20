@@ -188,12 +188,21 @@ import { ElectronService } from '../../../core/services/electron.service';
 
       // Dark theme
       :host-context(.dark-theme) {
+        h2[mat-dialog-title] {
+          background: #1c2126;
+          border-bottom: 1px solid #2c343b;
+        }
+
+        h2[mat-dialog-title].up-to-date {
+          background: #1b5e20;
+        }
+
         .version-info {
-          background: #333;
+          background: #14171a;
         }
 
         .version-row {
-          border-color: #444;
+          border-color: #2c343b;
 
           .label {
             color: #aaa;
@@ -210,7 +219,7 @@ import { ElectronService } from '../../../core/services/electron.service';
           }
 
           .notes-content {
-            background: #333;
+            background: #14171a;
             color: #ddd;
           }
         }

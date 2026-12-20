@@ -238,6 +238,11 @@ import {
       }
 
       :host-context(.dark-theme) {
+        h2[mat-dialog-title] {
+          background: #1c2126;
+          border-bottom: 1px solid #2c343b;
+        }
+
         .muted {
           color: rgba(255, 255, 255, 0.6);
         }

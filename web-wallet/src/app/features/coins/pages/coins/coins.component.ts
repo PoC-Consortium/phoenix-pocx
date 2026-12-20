@@ -189,11 +189,19 @@ import { BtcxWalletService } from '../../../../core/services/btcx-wallet.service
 
       :host-context(.dark-theme) {
         .page-layout {
-          background: #303030;
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .coins-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
       }
 

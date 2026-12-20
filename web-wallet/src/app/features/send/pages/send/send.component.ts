@@ -958,12 +958,16 @@ const SANE_PRESET_MAX_SAT_VB = 200;
       // Dark theme
       :host-context(.dark-theme) {
         .header {
-          background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .send-card,
         .success-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .section-title,
@@ -978,7 +982,8 @@ const SANE_PRESET_MAX_SAT_VB = 200;
         }
 
         .summary-section {
-          background: #333;
+          background: #1c2126;
+          border: 1px solid #2c343b;
         }
 
         .option-row {

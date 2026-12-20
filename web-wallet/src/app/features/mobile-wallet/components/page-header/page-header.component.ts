@@ -104,10 +104,12 @@ import { I18nPipe } from '../../../../core/i18n';
         }
       }
 
-      /* Desktop keeps the same gradient in dark theme (send/receive/
-         transaction-list :host-context(.dark-theme) .header). */
+      /* Dark theme: flatten the Phoenix gradient to a calm flat band
+         (Satchel style). Light title/back button stay light. */
       :host-context(.dark-theme) .header-band {
-        background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+        background: #1c2126;
+        border-bottom: 1px solid #2c343b;
+        box-shadow: none;
       }
     `,
   ],

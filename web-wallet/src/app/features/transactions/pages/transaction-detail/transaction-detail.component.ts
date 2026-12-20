@@ -968,6 +968,12 @@ type OutputReference =
 
       // Dark theme
       :host-context(.dark-theme) {
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
+        }
+
         .loading-container,
         .error-container {
           color: rgba(255, 255, 255, 0.6);
@@ -976,7 +982,9 @@ type OutputReference =
         .summary-card,
         .io-card,
         .details-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
         }
 
         .io-section .io-card .section-title .count {
@@ -1011,12 +1019,12 @@ type OutputReference =
         }
 
         .io-item {
-          background: #333;
+          background: #14171a;
         }
 
         .raw-hex-container {
-          background: #333;
-          border-color: #555;
+          background: #14171a;
+          border-color: #2c343b;
 
           code {
             color: #ddd;

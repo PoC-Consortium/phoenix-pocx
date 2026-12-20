@@ -1362,6 +1362,15 @@ import { MiningService } from '../../../../mining/services';
          dark; this remaps the white transactions + mine-hint cards (and the
          recent-tx table) plus the nodeless empty-state icon. */
       :host-context(.dark-theme) {
+        /* Flat Satchel panels instead of the navy brand gradient. */
+        .blockchain-status-card,
+        .balance-chart-card,
+        .total-balance-card {
+          background: #1c2126 !important;
+          border: 1px solid #2c343b;
+          box-shadow: none;
+        }
+
         .nodeless-state .empty-card .empty-icon {
           color: rgba(255, 255, 255, 0.4);
         }

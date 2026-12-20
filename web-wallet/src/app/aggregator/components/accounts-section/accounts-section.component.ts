@@ -208,6 +208,9 @@ import { I18nPipe, I18nService } from '../../../core/i18n';
           background: #1e1e1e;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
+        .section-header {
+          background: #1c2126;
+        }
         .no-data {
           color: rgba(255, 255, 255, 0.38);
         }

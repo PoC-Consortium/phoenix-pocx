@@ -480,11 +480,19 @@ import { BlocksCacheService } from '../../services/blocks-cache.service';
       /* Dark theme */
       :host-context(.dark-theme) {
         .page-layout {
-          background: #303030;
+          background: #14171a;
+        }
+
+        .header {
+          background: #1c2126;
+          box-shadow: none;
+          border-bottom: 1px solid #2c343b;
         }
 
         .detail-card {
-          background: #424242;
+          background: #1c2126;
+          box-shadow: none;
+          border: 1px solid #2c343b;
 
           mat-card-title {
             color: #90caf9;
@@ -492,7 +500,7 @@ import { BlocksCacheService } from '../../services/blocks-cache.service';
         }
 
         .detail-row {
-          border-bottom-color: #555;
+          border-bottom-color: #2c343b;
 
           .label {
             color: #aaa;

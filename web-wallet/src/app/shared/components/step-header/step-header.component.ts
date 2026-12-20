@@ -88,6 +88,14 @@ import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
           color: white;
         }
       }
+
+      /* Dark theme: flatten the Phoenix gradient to a calm flat header
+         (Satchel style). Light title/dots stay light. */
+      :host-context(.dark-theme) .step-header {
+        background: #1c2126;
+        border-bottom: 1px solid #2c343b;
+        box-shadow: none;
+      }
     `,
   ],
 })
