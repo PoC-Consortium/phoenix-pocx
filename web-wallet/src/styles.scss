@@ -613,6 +613,39 @@ a {
   }
 }
 
+// Dark theme for the toolbar dropdowns. These menus render in a CDK overlay
+// teleported to <body>, so a component's :host-context(.dark-theme) can't reach
+// them — but body.dark-theme IS an ancestor of the overlay container, so they
+// are styled globally here. Flip the hardcoded dark wallet-row text to light and
+// paint the calm Satchel panel surface.
+.dark-theme {
+  .wallet-dropdown-menu,
+  .lang-dropdown-menu {
+    background-color: #1c2126;
+    --mat-menu-container-color: #1c2126;
+  }
+
+  .wallet-dropdown-menu .wallet-row {
+    &.wallet-loaded {
+      .wallet-row-icon,
+      .wallet-row-name {
+        color: #d6dde3;
+      }
+
+      .wallet-lock-not-encrypted {
+        color: rgba(255, 255, 255, 0.38);
+      }
+    }
+
+    &.wallet-unloaded {
+      .wallet-row-icon,
+      .wallet-row-name {
+        color: rgba(255, 255, 255, 0.38);
+      }
+    }
+  }
+}
+
 // The app renders its own visibility toggles on secret fields (BIP39 word,
 // passphrases) — suppress the WebView2/Edge NATIVE password-reveal eye that
 // appears inside password inputs once text is entered, which otherwise

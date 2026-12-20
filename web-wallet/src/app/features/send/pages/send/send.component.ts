@@ -963,6 +963,14 @@ const SANE_PRESET_MAX_SAT_VB = 200;
           border-bottom: 1px solid #2c343b;
         }
 
+        .submit-section {
+          border-top-color: #2c343b;
+        }
+
+        .option-row {
+          border-bottom-color: #2c343b;
+        }
+
         .send-card,
         .success-card {
           background: #1c2126;

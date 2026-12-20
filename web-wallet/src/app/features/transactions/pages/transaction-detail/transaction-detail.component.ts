@@ -987,6 +987,10 @@ type OutputReference =
           border: 1px solid #2c343b;
         }
 
+        .io-total {
+          border-top-color: #2c343b;
+        }
+
         .io-section .io-card .section-title .count {
           color: rgba(255, 255, 255, 0.6);
         }

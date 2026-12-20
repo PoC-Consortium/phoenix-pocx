@@ -48,7 +48,8 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
   template: `
     <div class="setup-container">
       <div class="logo-container">
-        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo" />
+        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo logo-light" />
+        <img src="assets/images/logos/phoenix_trans_dark.svg" alt="Phoenix" class="logo logo-dark" />
       </div>
 
       <div class="setup-box">
@@ -353,6 +354,10 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
       .logo {
         width: 140px;
         height: auto;
+      }
+
+      .logo-dark {
+        display: none;
       }
 
       .setup-box {
@@ -809,6 +814,15 @@ import { getDefaultRpcPort } from '../../../store/settings/settings.state';
       :host-context(.dark-theme) {
         .setup-container {
           background: #14171a;
+        }
+
+        /* Swap to the blue-wing logo variant so the dark navy wing is visible. */
+        .logo-light {
+          display: none;
+        }
+
+        .logo-dark {
+          display: inline-block;
         }
 
         .setup-box {

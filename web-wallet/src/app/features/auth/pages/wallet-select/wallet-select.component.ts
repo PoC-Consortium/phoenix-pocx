@@ -58,7 +58,8 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
     <!-- Main Content - uses shared toolbar from app.component -->
     <div class="wallet-select-container">
       <div class="logo-container">
-        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo" />
+        <img src="assets/images/logos/phoenix_trans.svg" alt="Phoenix" class="logo logo-light" />
+        <img src="assets/images/logos/phoenix_trans_dark.svg" alt="Phoenix" class="logo logo-dark" />
       </div>
 
       <div class="wallet-selector-box">
@@ -412,6 +413,10 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
         .logo {
           width: 140px;
           height: auto;
+        }
+
+        .logo-dark {
+          display: none;
         }
       }
 
@@ -872,6 +877,15 @@ import { BtcxWalletService, BtcxCompartment } from '../../../../core/services/bt
       :host-context(.dark-theme) {
         .wallet-select-container {
           background: #14171a;
+        }
+
+        /* Swap to the blue-wing logo variant so the dark navy wing is visible. */
+        .logo-light {
+          display: none;
+        }
+
+        .logo-dark {
+          display: inline-block;
         }
 
         .wallet-selector-box {
