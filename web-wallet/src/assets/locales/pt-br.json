@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Esta frase de recuperação não corresponde a esta carteira. Digite a seed exata a partir da qual esta carteira foi criada.",
   "show_passphrase": "Mostrar frase de senha",
   "hide_passphrase": "Ocultar frase de senha",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Aparência",
+  "theme": "Tema",
+  "theme_hint": "Escolha a aparência do Phoenix.",
+  "theme_light": "Claro",
+  "theme_dark": "Escuro",
+  "theme_system": "Sistema"
 }

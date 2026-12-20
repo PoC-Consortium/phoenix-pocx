@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Deze herstelzin komt niet overeen met deze portemonnee. Voer exact de seed in waarmee deze portemonnee is aangemaakt.",
   "show_passphrase": "Wachtwoordzin tonen",
   "hide_passphrase": "Wachtwoordzin verbergen",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Weergave",
+  "theme": "Thema",
+  "theme_hint": "Kies hoe Phoenix eruitziet.",
+  "theme_light": "Licht",
+  "theme_dark": "Donker",
+  "theme_system": "Systeem"
 }

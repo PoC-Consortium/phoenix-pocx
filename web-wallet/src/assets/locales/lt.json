@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Ši atkūrimo frazė neatitinka šios piniginės. Įveskite būtent tą seed, iš kurios ši piniginė buvo sukurta.",
   "show_passphrase": "Rodyti slaptažodį",
   "hide_passphrase": "Slėpti slaptažodį",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Išvaizda",
+  "theme": "Tema",
+  "theme_hint": "Pasirinkite, kaip atrodo „Phoenix“.",
+  "theme_light": "Šviesi",
+  "theme_dark": "Tamsi",
+  "theme_system": "Sistema"
 }

@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Ова фраза за опоравак не одговара овом новчанику. Унесите тачан seed из ког је овај новчаник креиран.",
   "show_passphrase": "Прикажи лозинку",
   "hide_passphrase": "Сакриј лозинку",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Изглед",
+  "theme": "Тема",
+  "theme_hint": "Изаберите како Phoenix изгледа.",
+  "theme_light": "Светла",
+  "theme_dark": "Тамна",
+  "theme_system": "Систем"
 }

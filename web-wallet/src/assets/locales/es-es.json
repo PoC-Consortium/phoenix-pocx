@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Esta frase de recuperación no coincide con esta billetera. Introduzca la semilla exacta a partir de la cual se creó esta billetera.",
   "show_passphrase": "Mostrar frase de contraseña",
   "hide_passphrase": "Ocultar frase de contraseña",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Apariencia",
+  "theme": "Tema",
+  "theme_hint": "Elige el aspecto de Phoenix.",
+  "theme_light": "Claro",
+  "theme_dark": "Oscuro",
+  "theme_system": "Sistema"
 }

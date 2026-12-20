@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Bu kurtarma ifadesi bu cüzdanla eşleşmiyor. Bu cüzdanın oluşturulduğu tam seed'i girin.",
   "show_passphrase": "Parolayı göster",
   "hide_passphrase": "Parolayı gizle",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Görünüm",
+  "theme": "Tema",
+  "theme_hint": "Phoenix’in görünümünü seçin.",
+  "theme_light": "Açık",
+  "theme_dark": "Koyu",
+  "theme_system": "Sistem"
 }

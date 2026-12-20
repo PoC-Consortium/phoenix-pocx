@@ -1254,10 +1254,10 @@
   "upgrade_seed_mismatch": "Ця фраза відновлення не відповідає цьому гаманцю. Введіть саме ту фразу відновлення, з якої було створено цей гаманець.",
   "show_passphrase": "Показати парольну фразу",
   "hide_passphrase": "Приховати парольну фразу",
-  "appearance": "Appearance",
-  "theme": "Theme",
-  "theme_hint": "Choose how Phoenix looks.",
-  "theme_light": "Light",
-  "theme_dark": "Dark",
-  "theme_system": "System"
+  "appearance": "Вигляд",
+  "theme": "Тема",
+  "theme_hint": "Виберіть, як виглядає Phoenix.",
+  "theme_light": "Світла",
+  "theme_dark": "Темна",
+  "theme_system": "Системна"
 }
