@@ -27,11 +27,26 @@ pub const DEFAULT_WALLET: &str = "default";
 /// never removed (`btcx_wallet_delete`).
 pub const TRASH_SUBDIR: &str = ".trash";
 
-/// Baked-in default mainnet Electrum server (`ssl://host:port`, the same
+/// Baked-in default mainnet Electrum servers (`ssl://host:port`, the same
 /// URL convention `electrum-btcx` dials) so a fresh install works out of
-/// the box. Seeded whenever the mainnet list is empty — see
+/// the box, in failover order — the FIRST entry is the wallet's home/
+/// primary server. Seeded whenever the mainnet list is empty — see
 /// [`BtcxWalletConfig::seed_default_servers`].
-pub const DEFAULT_MAINNET_ELECTRUM: &str = "ssl://electrs.bitcoin-po.cx:50002";
+pub const DEFAULT_MAINNET_ELECTRUM_SERVERS: &[&str] = &[
+    "ssl://electrum.bitcoin-pocx.org:50002",
+    "ssl://electrum2.bitcoin-pocx.org:50002",
+    "ssl://electrs.bitcoin-po.cx:50002",
+];
+
+/// The primary (home) default mainnet Electrum server — the first of
+/// [`DEFAULT_MAINNET_ELECTRUM_SERVERS`].
+pub const DEFAULT_MAINNET_ELECTRUM: &str = DEFAULT_MAINNET_ELECTRUM_SERVERS[0];
+
+/// Baked-in default testnet Electrum servers, same convention and failover
+/// ordering as [`DEFAULT_MAINNET_ELECTRUM_SERVERS`]. Seeded whenever the
+/// testnet list is empty — see [`BtcxWalletConfig::seed_default_servers`].
+pub const DEFAULT_TESTNET_ELECTRUM_SERVERS: &[&str] =
+    &["ssl://electrum.testnet.bitcoin-pocx.org:50002"];
 
 /// Network the nodeless wallet runs on. Maps 1:1 onto the static
 /// `params_btcx` BTCX chain parameters.
@@ -206,7 +221,17 @@ fn default_electrum_servers() -> BTreeMap<String, Vec<String>> {
     let mut map = BTreeMap::new();
     map.insert(
         WalletNetwork::Mainnet.as_str().to_string(),
-        vec![DEFAULT_MAINNET_ELECTRUM.to_string()],
+        DEFAULT_MAINNET_ELECTRUM_SERVERS
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
+    );
+    map.insert(
+        WalletNetwork::Testnet.as_str().to_string(),
+        DEFAULT_TESTNET_ELECTRUM_SERVERS
+            .iter()
+            .map(|s| s.to_string())
+            .collect(),
     );
     map
 }
@@ -223,8 +248,9 @@ pub struct BtcxWalletConfig {
     /// `ssl://host:port`), keyed by network name so switching networks
     /// never wipes the other network's servers. Ordered: the FIRST entry is
     /// the wallet's home/primary server, the rest are failover views.
-    /// Mainnet starts with [`DEFAULT_MAINNET_ELECTRUM`]; a saved config's
-    /// lists are never overridden (an EMPTY mainnet list is re-seeded on
+    /// Mainnet starts with [`DEFAULT_MAINNET_ELECTRUM_SERVERS`] and testnet
+    /// with [`DEFAULT_TESTNET_ELECTRUM_SERVERS`]; a saved config's lists are
+    /// never overridden (an EMPTY mainnet or testnet list is re-seeded on
     /// load, see [`Self::seed_default_servers`]).
     #[serde(default = "default_electrum_servers")]
     pub electrum_servers: BTreeMap<String, Vec<String>>,
@@ -305,7 +331,8 @@ impl BtcxWalletConfig {
     }
 
     /// Load config from disk, or default if not found/unreadable. The
-    /// default mainnet server is (re-)seeded if the mainnet list is empty.
+    /// default mainnet and testnet servers are (re-)seeded if their lists
+    /// are empty.
     pub fn load() -> Self {
         let mut config: Self = match fs::read_to_string(Self::config_path()) {
             Ok(contents) => serde_json::from_str(&contents).unwrap_or_default(),
@@ -315,19 +342,25 @@ impl BtcxWalletConfig {
         config
     }
 
-    /// Ensure mainnet has at least the baked-in default server. Runs on
-    /// every load: existing non-empty lists are NEVER touched (custom
-    /// ordering and extra servers survive), but an empty mainnet list —
-    /// whether never configured or deliberately cleared — is re-seeded so
-    /// the app works out of the box. Clearing the list therefore only
-    /// lasts for the running session, a deliberate trade-off.
+    /// Ensure mainnet and testnet each carry their baked-in default
+    /// servers. Runs on every load: existing non-empty lists are NEVER
+    /// touched (custom ordering and extra servers survive), but an empty
+    /// list — whether never configured or deliberately cleared — is
+    /// re-seeded so the app works out of the box. Clearing a list therefore
+    /// only lasts for the running session, a deliberate trade-off. Regtest
+    /// has no baked-in default (the user points it at their local server).
     pub fn seed_default_servers(&mut self) {
-        let mainnet = self
-            .electrum_servers
-            .entry(WalletNetwork::Mainnet.as_str().to_string())
-            .or_default();
-        if mainnet.is_empty() {
-            mainnet.push(DEFAULT_MAINNET_ELECTRUM.to_string());
+        for (network, defaults) in [
+            (WalletNetwork::Mainnet, DEFAULT_MAINNET_ELECTRUM_SERVERS),
+            (WalletNetwork::Testnet, DEFAULT_TESTNET_ELECTRUM_SERVERS),
+        ] {
+            let list = self
+                .electrum_servers
+                .entry(network.as_str().to_string())
+                .or_default();
+            if list.is_empty() {
+                list.extend(defaults.iter().map(|s| s.to_string()));
+            }
         }
     }
 
@@ -836,17 +869,28 @@ fn now_unix() -> Option<u64> {
 mod tests {
     use super::*;
 
+    fn to_vec(defaults: &[&str]) -> Vec<String> {
+        defaults.iter().map(|s| s.to_string()).collect()
+    }
+
     #[test]
-    fn default_config_is_mainnet_inactive_with_default_server() {
+    fn default_config_is_mainnet_inactive_with_default_servers() {
         let config = BtcxWalletConfig::default();
         assert_eq!(config.network, WalletNetwork::Mainnet);
         assert!(!config.active);
         assert_eq!(
             config.servers(),
-            vec![DEFAULT_MAINNET_ELECTRUM.to_string()],
+            to_vec(DEFAULT_MAINNET_ELECTRUM_SERVERS),
             "a fresh config must work out of the box on mainnet"
         );
-        assert!(config.servers_for(WalletNetwork::Testnet).is_empty());
+        assert_eq!(
+            config.servers_for(WalletNetwork::Testnet),
+            to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS),
+            "and on testnet"
+        );
+        // The primary default is the first mainnet entry.
+        assert_eq!(config.servers()[0], DEFAULT_MAINNET_ELECTRUM);
+        // Regtest has no baked-in default.
         assert!(config.servers_for(WalletNetwork::Regtest).is_empty());
         assert_eq!(config.policy(), DescriptorPolicy::default());
         assert_eq!(config.policy().coin_type, params_btcx::COIN_BTCX);
@@ -854,18 +898,27 @@ mod tests {
     }
 
     #[test]
-    fn seed_default_servers_fills_empty_mainnet_only() {
-        // Missing mainnet key (e.g. older saved config): seeded.
+    fn seed_default_servers_fills_empty_mainnet_and_testnet() {
+        // Missing keys (e.g. older saved config): both seeded.
         let mut config = BtcxWalletConfig::default();
         config.electrum_servers.clear();
         config.seed_default_servers();
-        assert_eq!(config.servers(), vec![DEFAULT_MAINNET_ELECTRUM.to_string()]);
+        assert_eq!(config.servers(), to_vec(DEFAULT_MAINNET_ELECTRUM_SERVERS));
+        assert_eq!(
+            config.servers_for(WalletNetwork::Testnet),
+            to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS)
+        );
 
-        // Present-but-empty mainnet list (deliberately cleared): re-seeded
-        // on load by design — the app should work out of the box.
+        // Present-but-empty lists (deliberately cleared): re-seeded on load
+        // by design — the app should work out of the box.
         config.set_servers(WalletNetwork::Mainnet, vec![]);
+        config.set_servers(WalletNetwork::Testnet, vec![]);
         config.seed_default_servers();
-        assert_eq!(config.servers(), vec![DEFAULT_MAINNET_ELECTRUM.to_string()]);
+        assert_eq!(config.servers(), to_vec(DEFAULT_MAINNET_ELECTRUM_SERVERS));
+        assert_eq!(
+            config.servers_for(WalletNetwork::Testnet),
+            to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS)
+        );
 
         // A custom list is NEVER touched (order and entries survive).
         let custom = vec![
@@ -876,8 +929,7 @@ mod tests {
         config.seed_default_servers();
         assert_eq!(config.servers(), custom);
 
-        // Other networks are left alone.
-        assert!(config.servers_for(WalletNetwork::Testnet).is_empty());
+        // Regtest is left alone (no baked-in default).
         assert!(config.servers_for(WalletNetwork::Regtest).is_empty());
     }
 
@@ -942,13 +994,15 @@ mod tests {
         let parsed: BtcxWalletConfig = serde_json::from_str(r#"{"network":"testnet"}"#).unwrap();
         assert_eq!(parsed.network, WalletNetwork::Testnet);
         assert!(!parsed.active);
-        // Active network is testnet — no baked-in server there...
-        assert!(parsed.servers().is_empty());
-        // ...but the missing electrumServers key defaulted to the seeded
-        // mainnet list.
+        // The missing electrumServers key defaulted to the baked-in lists,
+        // so both the active (testnet) and mainnet networks are populated.
+        assert_eq!(
+            parsed.servers(),
+            to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS)
+        );
         assert_eq!(
             parsed.servers_for(WalletNetwork::Mainnet),
-            vec![DEFAULT_MAINNET_ELECTRUM.to_string()]
+            to_vec(DEFAULT_MAINNET_ELECTRUM_SERVERS)
         );
     }
 
