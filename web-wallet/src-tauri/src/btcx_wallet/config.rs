@@ -996,10 +996,7 @@ mod tests {
         assert!(!parsed.active);
         // The missing electrumServers key defaulted to the baked-in lists,
         // so both the active (testnet) and mainnet networks are populated.
-        assert_eq!(
-            parsed.servers(),
-            to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS)
-        );
+        assert_eq!(parsed.servers(), to_vec(DEFAULT_TESTNET_ELECTRUM_SERVERS));
         assert_eq!(
             parsed.servers_for(WalletNetwork::Mainnet),
             to_vec(DEFAULT_MAINNET_ELECTRUM_SERVERS)
