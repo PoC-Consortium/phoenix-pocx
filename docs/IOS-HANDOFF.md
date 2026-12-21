@@ -165,7 +165,7 @@ the iOS platform/simulators; or Xcode ▸ Settings ▸ Components). Then
    `npm ci` in web-wallet, then `npm run tauri ios init` (or
    `cargo tauri ios init`), then `cargo tauri ios dev` to boot in the iOS
    Simulator. Point wallet settings at the live server
-   `ssl://electrs.bitcoin-po.cx:50002` (mainnet, baked default) or the
+   `ssl://electrum.bitcoin-pocx.org:50002` (mainnet, baked default) or the
    owner's regtest over LAN. **This is the "it runs on iOS" milestone.**
 2. **Personal iPhone** — sign into Xcode with any *free* Apple ID
    ("Personal Team" provisioning), `cargo tauri ios dev --host` onto the
